@@ -1,0 +1,8 @@
+{
+  "name": "N - Numbers, Digital Economy",
+  "description": "N is a digital economy social platform where every interaction has value. Users get a unique World Phone number for notifications and communication. Earn withdrawable USD from content watch time and interactions. Convert between M-points (platform currency) and USD, manage your digital assets, and connect in a revolutionary social ecosystem. By Micah Usuiwoma Aruakpor",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
