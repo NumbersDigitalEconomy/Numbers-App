@@ -150,8 +150,8 @@ const EmploymentModal: React.FC<EmploymentModalProps> = ({ isOpen, onClose, curr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-center z-[102] p-4">
-      <div className="bg-brand-surface rounded-lg shadow-2xl w-full max-w-lg relative flex flex-col h-auto max-h-[80vh]">
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-start z-[102] p-4 pt-10">
+      <div className="bg-brand-surface rounded-lg shadow-2xl w-full max-w-lg relative flex flex-col h-auto max-h-[85vh]">
         <div className="p-4 border-b border-brand-surface-light flex justify-between items-center">
           <h2 className="text-2xl font-bold text-brand-secondary">Employment</h2>
           <button onClick={onClose} className="text-brand-text-secondary hover:text-white">

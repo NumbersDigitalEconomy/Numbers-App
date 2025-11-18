@@ -27,12 +27,23 @@ const VideoCallModal: React.FC<VideoCallModalProps> = ({ isOpen, onClose, partne
 
       const startStream = async () => {
         try {
-          // Use ideal constraints to prevent "Could not start video source" errors
-          const constraints = {
-            video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 } } : false,
-            audio: true
-          };
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          let stream: MediaStream;
+          try {
+              // Use ideal constraints to prevent "Could not start video source" errors if possible
+              const constraints = {
+                video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" } : false,
+                audio: true
+              };
+              stream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (err) {
+             console.warn("Preferred call constraints failed, retrying with defaults...", err);
+             // Fallback to basic constraints
+             stream = await navigator.mediaDevices.getUserMedia({
+                video: type === 'video',
+                audio: true
+             });
+          }
+
           streamRef.current = stream;
           if (localVideoRef.current) {
             localVideoRef.current.srcObject = stream;
@@ -41,13 +52,14 @@ const VideoCallModal: React.FC<VideoCallModalProps> = ({ isOpen, onClose, partne
           setTimeout(() => {
               setCallStatus('active');
               if (remoteVideoRef.current && type === 'video') {
-                  // In a real app, this would be the remote stream
+                  // In a real app, this would be the remote stream. 
+                  // For demo, we just reuse the local stream to show something.
                   remoteVideoRef.current.srcObject = stream;
               }
           }, 2000);
         } catch (err) {
           console.error("Error accessing camera/mic:", err instanceof Error ? err.message : err);
-          alert("Could not access camera/mic. Please check permissions and try again. Error: " + (err instanceof Error ? err.message : String(err)));
+          alert("Could not access camera/mic. Please check permissions and ensure no other app is using it. Error: " + (err instanceof Error ? err.message : String(err)));
           onClose(0);
         }
       };

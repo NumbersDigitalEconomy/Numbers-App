@@ -247,7 +247,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUser, isFollowing, onI
 
           <div className="flex justify-between items-center text-sm text-brand-text-secondary mt-4">
             <div>{post.views.toLocaleString()} Views</div>
-            {post.type === PostType.VIDEO && <div>Watch Time: {formatTime(post.watchTime)}</div>}
+            {post.type === PostType.VIDEO && post.author.id === currentUser.id && <div>Watch Time: {formatTime(post.watchTime)}</div>}
             {post.author.id === currentUser.id && (
               <div>Funds: <span className="text-green-400">${post.fundsGenerated.toFixed(2)}</span></div>
             )}

@@ -1,7 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Post, User, Comment } from '../types';
-import { MIcon, ViewersIcon, GiftIcon, SendIcon } from './icons';
+import { MIcon, ViewersIcon, GiftIcon, SendIcon, PaintBrushIcon, MicIcon, UsersIcon, CameraIcon } from './icons';
 
 interface LiveStreamModalProps {
   isOpen: boolean;
@@ -16,7 +16,7 @@ interface LiveStreamModalProps {
 }
 
 const DonationToast: React.FC<{ from: string, amount: number }> = ({ from, amount }) => (
-    <div className="bg-brand-secondary/80 backdrop-blur-sm text-white p-3 rounded-lg shadow-lg flex items-center space-x-3 animate-fade-in-slide-up">
+    <div className="bg-brand-secondary/90 backdrop-blur-md text-white p-3 rounded-lg shadow-xl flex items-center space-x-3 animate-fade-in-slide-up border border-white/10">
         <GiftIcon className="w-8 h-8 text-yellow-300 flex-shrink-0" />
         <div>
             <p className="font-bold text-sm">{from} donated</p>
@@ -42,6 +42,11 @@ const LiveStreamModal: React.FC<LiveStreamModalProps> = ({ isOpen, onEnd, livePo
 
   const [donationNotifs, setDonationNotifs] = useState<Array<{ id: number, from: string, amount: number }>>([]);
   const prevDonationsLength = useRef(0);
+  
+  // Concert specific state
+  const [ticketSales, setTicketSales] = useState(0);
+  const [stageEffects, setStageEffects] = useState(false);
+  const [audioEnhanced, setAudioEnhanced] = useState(false);
 
   useEffect(() => {
     if (commentsContainerRef.current) {
@@ -68,29 +73,61 @@ const LiveStreamModal: React.FC<LiveStreamModalProps> = ({ isOpen, onEnd, livePo
     }
     prevDonationsLength.current = currentDonations.length;
   }, [livePost?.donations]);
+  
+  // Simulate Ticket Sales for Concerts
+  useEffect(() => {
+      if (isOpen && livePost?.isConcert) {
+          const interval = setInterval(() => {
+              // Random ticket sale simulation
+              if (Math.random() > 0.7) {
+                  setTicketSales(prev => prev + 15000); // M15,000 per ticket
+              }
+          }, 3000);
+          return () => clearInterval(interval);
+      }
+  }, [isOpen, livePost?.isConcert]);
 
 
   useEffect(() => {
     if (isOpen) {
       const startStream = async () => {
         try {
-          // Use ideal constraints to prevent "Could not start video source" errors
-          // caused by the browser attempting to use unsupported high resolutions.
-          const constraints = {
-            video: { 
-                width: { ideal: 640 }, 
-                height: { ideal: 480 },
-                facingMode: "user"
-            },
-            audio: true
-          };
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          const isConcert = livePost?.isConcert;
+          let stream: MediaStream | null = null;
+          
+          try {
+              // Attempt 1: Try preferred constraints (4K for concerts, VGA for standard)
+              const constraints = {
+                video: isConcert 
+                    ? { width: { ideal: 3840 }, height: { ideal: 2160 }, facingMode: "user" } 
+                    : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+                audio: true
+              };
+              stream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (constraintErr) {
+              console.warn("Preferred constraints failed, falling back to basic constraints:", constraintErr);
+              // Attempt 2: Fallback to basic constraints if preferred ones fail (fixes 'Could not start video source' on some devices)
+              try {
+                 stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+              } catch (basicErr) {
+                 console.warn("Basic constraints failed, attempting video only fallback:", basicErr);
+                 // Attempt 3: Try video only if audio is causing issues
+                 stream = await navigator.mediaDevices.getUserMedia({ video: true });
+              }
+          }
+          
+          if (!stream) throw new Error("Failed to acquire media stream.");
+
           streamRef.current = stream;
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
           }
+          
           // Start recording
-          mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'video/webm' });
+          const options = { mimeType: 'video/webm;codecs=vp9' };
+          const mimeType = MediaRecorder.isTypeSupported(options.mimeType) ? options.mimeType : 'video/webm';
+          
+          mediaRecorderRef.current = new MediaRecorder(stream, { mimeType });
           mediaRecorderRef.current.ondataavailable = (event) => {
             if (event.data.size > 0) {
               setRecordedChunks(prev => [...prev, event.data]);
@@ -107,6 +144,7 @@ const LiveStreamModal: React.FC<LiveStreamModalProps> = ({ isOpen, onEnd, livePo
       startStream();
       setDuration(0);
       setRecordedChunks([]);
+      setTicketSales(0);
     } else {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
@@ -151,21 +189,33 @@ const LiveStreamModal: React.FC<LiveStreamModalProps> = ({ isOpen, onEnd, livePo
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-90 flex flex-col justify-center items-center z-[100]" role="dialog" aria-modal="true" aria-labelledby="live-stream-title">
-      <div className="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden shadow-2xl">
-        <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" aria-label="Live video stream"></video>
+    <div className="fixed inset-0 bg-black bg-opacity-95 flex flex-col justify-center items-center z-[100] animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="live-stream-title">
+      <div className={`relative w-full max-w-6xl aspect-video bg-black rounded-xl overflow-hidden shadow-2xl ${stageEffects ? 'ring-4 ring-brand-secondary ring-opacity-50' : ''}`}>
+        <video 
+            ref={videoRef} 
+            autoPlay 
+            muted 
+            playsInline 
+            className={`w-full h-full object-cover transition-all duration-500 ${stageEffects ? 'contrast-125 saturate-150' : ''}`} 
+            aria-label="Live video stream"
+        ></video>
         
         {/* Header Info */}
-        <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/60 to-transparent">
+        <div className="absolute top-0 left-0 right-0 p-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
           <div className="flex justify-between items-start">
             <div className="flex items-center space-x-4">
-              <span className="bg-red-600 text-white font-bold py-1 px-3 rounded-md animate-pulse" id="live-stream-title">LIVE</span>
-              {livePost?.isConcert && <span className="bg-purple-600 text-white font-bold py-1 px-3 rounded-md">CONCERT</span>}
-              <span className="bg-black bg-opacity-50 text-white font-mono py-1 px-3 rounded-md">{formatTime(duration)}</span>
+              <span className="bg-red-600 text-white font-bold py-1.5 px-4 rounded-lg animate-pulse shadow-red-600/50 shadow-lg" id="live-stream-title">LIVE</span>
+              {livePost?.isConcert && (
+                  <>
+                    <span className="bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold py-1.5 px-4 rounded-lg shadow-lg">CONCERT MODE</span>
+                    <span className="border border-white/30 text-white font-mono text-xs py-1.5 px-3 rounded-lg bg-black/30 backdrop-blur-sm">4K UHD</span>
+                  </>
+              )}
+              <span className="bg-black/50 backdrop-blur-sm text-white font-mono py-1.5 px-4 rounded-lg border border-white/10">{formatTime(duration)}</span>
             </div>
             <div className="flex items-center space-x-4">
-               <div className="bg-black bg-opacity-50 text-white py-1 px-3 rounded-md flex items-center space-x-2">
-                    <ViewersIcon className="w-5 h-5" />
+               <div className="bg-black/50 backdrop-blur-sm text-white py-1.5 px-4 rounded-lg flex items-center space-x-2 border border-white/10">
+                    <ViewersIcon className="w-5 h-5 text-brand-primary" />
                     <span className="font-bold" aria-label="Current viewers">{livePost?.views.toLocaleString() || 0}</span>
                </div>
             </div>
@@ -173,131 +223,149 @@ const LiveStreamModal: React.FC<LiveStreamModalProps> = ({ isOpen, onEnd, livePo
         </div>
 
         {/* Donation Notifications */}
-        <div className="absolute top-20 left-4 w-64 space-y-2">
+        <div className="absolute top-24 left-6 w-80 space-y-3 z-20">
             {donationNotifs.map(notif => (
                 <DonationToast key={notif.id} from={notif.from} amount={notif.amount} />
             ))}
         </div>
         
-        <div className="absolute bottom-20 left-4 w-full max-w-sm h-1/2 flex flex-col">
-            {/* Comments Display */}
-            <div ref={commentsContainerRef} className="flex-1 overflow-y-auto p-2 space-y-2 no-scrollbar">
-                {livePost?.comments.map((comment: Comment) => {
-                    const isFeatured = livePost.isConcert && livePost.featuredSingerId === comment.author.id;
-                    return (
-                         <div key={comment.id} className={`bg-black/40 backdrop-blur-sm p-2 rounded-lg text-sm animate-fade-in transition-all border-2 ${isFeatured ? 'border-green-400 shadow-lg' : 'border-transparent'}`}>
-                            <div className="flex justify-between items-start">
-                                <div>
-                                    <span className="font-bold text-brand-secondary">{comment.author.firstName}: </span>
-                                    <span className="text-white">{comment.content}</span>
-                                </div>
-                                {livePost.isConcert && livePost.author.id === currentUser.id && (
-                                    <div className="flex items-center space-x-2 flex-shrink-0 ml-2">
-                                        <MicVolumeIcon volume={isFeatured ? 'high' : 'low'} />
-                                        <button 
-                                            onClick={() => onSetFeaturedSinger(livePost.id, isFeatured ? null : comment.author.id)}
-                                            className={`text-xs font-bold py-1 px-2 rounded-full transition-colors ${isFeatured ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-gray-500 hover:bg-gray-600 text-white'}`}
-                                        >
-                                            {isFeatured ? 'Featured' : 'Feature'}
-                                        </button>
-                                    </div>
-                                )}
+        {/* Interactive Controls Overlay for Concert */}
+        {livePost?.isConcert && (
+            <div className="absolute right-6 top-24 flex flex-col space-y-4">
+                <button 
+                    onClick={() => setStageEffects(!stageEffects)}
+                    className={`p-3 rounded-full backdrop-blur-md border border-white/20 transition-all duration-300 ${stageEffects ? 'bg-brand-secondary text-white shadow-lg shadow-purple-500/50' : 'bg-black/40 text-gray-300 hover:bg-black/60'}`}
+                    title="Toggle Stage FX"
+                >
+                    <PaintBrushIcon className="w-6 h-6" />
+                </button>
+                 <button 
+                    onClick={() => setAudioEnhanced(!audioEnhanced)}
+                    className={`p-3 rounded-full backdrop-blur-md border border-white/20 transition-all duration-300 ${audioEnhanced ? 'bg-green-500 text-white shadow-lg shadow-green-500/50' : 'bg-black/40 text-gray-300 hover:bg-black/60'}`}
+                    title="Enhance Audio"
+                >
+                    <MicIcon className="w-6 h-6" />
+                </button>
+                <button 
+                    className="p-3 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-gray-300 hover:bg-black/60 transition-all"
+                    title="Crowd Cam (Mock)"
+                >
+                    <CameraIcon className="w-6 h-6" />
+                </button>
+            </div>
+        )}
+        
+        {/* Chat & Interaction Area */}
+        <div className="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-end p-6 space-x-6">
+            
+            {/* Chat Stream */}
+            <div className="w-1/3 h-full flex flex-col justify-end">
+                <div ref={commentsContainerRef} className="overflow-y-auto space-y-2 no-scrollbar max-h-48 mb-3 mask-gradient-to-t">
+                    {livePost?.comments.map((comment: Comment) => {
+                        const isFeatured = livePost.isConcert && livePost.featuredSingerId === comment.author.id;
+                        return (
+                            <div key={comment.id} className={`p-2 rounded-lg text-sm animate-fade-in transition-all ${isFeatured ? 'bg-brand-secondary/40 border border-brand-secondary/50' : 'bg-black/40'}`}>
+                                <span className="font-bold text-brand-secondary drop-shadow-sm">{comment.author.firstName}: </span>
+                                <span className="text-white drop-shadow-sm">{comment.content}</span>
                             </div>
+                        )
+                    })}
+                </div>
+                {/* Input */}
+                <div className="flex items-center space-x-2 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10">
+                    <input 
+                        type="text" 
+                        value={commentText} 
+                        onChange={(e) => setCommentText(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSendComment()}
+                        placeholder="Say something..."
+                        className="flex-1 bg-transparent text-white p-2 pl-4 focus:outline-none text-sm placeholder-gray-400"
+                    />
+                    <button 
+                        onClick={() => livePost && onOpenGiftModal({ type: 'live', postId: livePost.id, recipientName: `${livePost.author.firstName} ${livePost.author.lastName}`})}
+                        className="bg-yellow-500 hover:bg-yellow-400 text-white p-2 rounded-full transition-colors shadow-lg shadow-yellow-500/30"
+                        aria-label="Send gift"
+                    >
+                        <GiftIcon className="w-4 h-4"/>
+                    </button>
+                    <button 
+                        onClick={handleSendComment}
+                        className="bg-brand-primary hover:bg-brand-primary/80 text-white p-2 rounded-full transition-colors shadow-lg"
+                        aria-label="Send comment"
+                    >
+                        <SendIcon className="w-4 h-4"/>
+                    </button>
+                </div>
+            </div>
+
+            {/* Analytics & Core Values Panel */}
+            <div className="w-1/3 h-full flex items-end">
+                 <div className="w-full bg-black/50 backdrop-blur-md p-4 rounded-xl border border-white/10 space-y-3">
+                    <h3 className="font-bold text-lg text-white border-b border-white/10 pb-2">Live Analytics</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <p className="text-xs text-gray-400">Total M Earned</p>
+                            <p className="font-bold text-brand-secondary flex items-center text-lg"><MIcon className="w-5 h-5 mr-1"/> {earnedM.toLocaleString()}</p>
                         </div>
-                    )
-                })}
+                         {livePost?.isConcert && (
+                             <div>
+                                <p className="text-xs text-gray-400">Ticket Sales</p>
+                                <p className="font-bold text-green-400 flex items-center text-lg"><MIcon className="w-5 h-5 mr-1"/> {ticketSales.toLocaleString()}</p>
+                            </div>
+                         )}
+                        <div>
+                            <p className="text-xs text-gray-400">Donations</p>
+                            <p className="font-bold text-yellow-300 flex items-center"><GiftIcon className="w-4 h-4 mr-1"/> {livePost?.liveStreamAnalytics?.totalDonations.toLocaleString() || 0}</p>
+                        </div>
+                         <div>
+                            <p className="text-xs text-gray-400">New Followers</p>
+                            <p className="font-bold text-white">+{livePost?.liveStreamAnalytics?.newFollowers.toLocaleString() || 0}</p>
+                        </div>
+                    </div>
+                 </div>
             </div>
 
-             {/* Comment Input */}
-            <div className="p-2 flex items-center space-x-2">
-                <input 
-                    type="text" 
-                    value={commentText} 
-                    onChange={(e) => setCommentText(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSendComment()}
-                    placeholder="Say something..."
-                    className="flex-1 bg-black/50 text-white p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
-                />
-                <button 
-                    onClick={() => livePost && onOpenGiftModal({ type: 'live', postId: livePost.id, recipientName: `${livePost.author.firstName} ${livePost.author.lastName}`})}
-                    className="bg-yellow-500 hover:bg-yellow-600 text-white p-2.5 rounded-full transition-colors"
-                    aria-label="Send gift"
-                >
-                    <GiftIcon className="w-5 h-5"/>
-                </button>
-                <button 
-                    onClick={handleSendComment}
-                    className="bg-brand-primary hover:bg-indigo-700 text-white p-2.5 rounded-full transition-colors"
-                    aria-label="Send comment"
-                >
-                    <SendIcon className="w-5 h-5"/>
-                </button>
-            </div>
-        </div>
-
-        {/* Analytics & Concert Panel */}
-        <div className="absolute bottom-20 left-4 right-4 sm:left-auto sm:right-4 sm:w-72 bg-black/50 backdrop-blur-sm p-4 rounded-lg space-y-3 flex flex-col">
-            <div>
-              <h3 className="font-bold text-lg border-b border-white/20 pb-2">Live Analytics</h3>
-              <div className="flex justify-between items-center text-sm mt-3">
-                <span className="text-gray-300">Total M Earned:</span>
-                <span className="font-bold flex items-center"><MIcon className="w-4 h-4 mr-1 text-brand-secondary"/> {earnedM.toLocaleString()}</span>
-              </div>
-               <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-300">Total Donations:</span>
-                <span className="font-bold flex items-center"><GiftIcon className="w-4 h-4 mr-1 text-yellow-300"/> {livePost?.liveStreamAnalytics?.totalDonations.toLocaleString() || 0}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-300">Peak Viewers:</span>
-                <span className="font-bold">{livePost?.liveStreamAnalytics?.peakViewers.toLocaleString() || 0}</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-300">New Followers:</span>
-                <span className="font-bold text-green-400">+{livePost?.liveStreamAnalytics?.newFollowers.toLocaleString() || 0}</span>
-              </div>
-            </div>
-
-             {livePost?.isConcert && livePost.author.id === currentUser.id && (
-                <div className="flex-1 flex flex-col min-h-0">
-                    <h3 className="font-bold text-lg border-b border-white/20 pb-2 mt-2">Concert Guests ({viewers.length})</h3>
-                    <div className="overflow-y-auto space-y-2 pt-2 no-scrollbar">
-                        {viewers.map(viewer => {
-                            const isFeatured = livePost.featuredSingerId === viewer.id;
-                            return (
-                                <div key={viewer.id} className={`flex items-center justify-between p-2 rounded-md transition-all ${isFeatured ? 'bg-green-500/20' : ''}`}>
-                                    <div className="flex items-center space-x-2 overflow-hidden">
-                                        <img src={viewer.avatar} alt={viewer.firstName} className="w-8 h-8 rounded-full flex-shrink-0"/>
-                                        <p className="text-sm truncate">{viewer.firstName} {viewer.lastName}</p>
-                                    </div>
-                                    <div className="flex items-center space-x-2 flex-shrink-0 ml-2">
-                                        <MicVolumeIcon volume={isFeatured ? 'high' : 'low'} />
+            {/* Stage Management & Controls */}
+            <div className="w-1/3 h-full flex flex-col justify-end space-y-4">
+                 {livePost?.isConcert && livePost.author.id === currentUser.id && (
+                    <div className="flex-1 bg-black/50 backdrop-blur-md p-4 rounded-xl border border-white/10 overflow-hidden flex flex-col">
+                        <h3 className="font-bold text-sm text-white border-b border-white/10 pb-2 mb-2 flex items-center">
+                            <UsersIcon className="w-4 h-4 mr-2" /> Stage Management
+                        </h3>
+                        <div className="overflow-y-auto space-y-2 no-scrollbar flex-1">
+                            {viewers.map(viewer => {
+                                const isFeatured = livePost.featuredSingerId === viewer.id;
+                                return (
+                                    <div key={viewer.id} className={`flex items-center justify-between p-2 rounded-lg transition-all ${isFeatured ? 'bg-gradient-to-r from-green-900/50 to-transparent border-l-2 border-green-500' : 'hover:bg-white/5'}`}>
+                                        <div className="flex items-center space-x-2 overflow-hidden">
+                                            <img src={viewer.avatar} alt={viewer.firstName} className="w-8 h-8 rounded-full flex-shrink-0 border border-white/20"/>
+                                            <p className="text-sm text-white truncate">{viewer.firstName}</p>
+                                        </div>
                                         <button 
                                             onClick={() => onSetFeaturedSinger(livePost.id, isFeatured ? null : viewer.id)}
-                                            className={`text-xs font-bold py-1 px-2 rounded-full transition-colors ${isFeatured ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-gray-500 hover:bg-gray-600 text-white'}`}
+                                            className={`text-xs font-bold py-1 px-3 rounded-full transition-all shadow-lg ${isFeatured ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-brand-primary hover:bg-indigo-600 text-white'}`}
                                         >
-                                            {isFeatured ? 'Featured' : 'Feature'}
+                                            {isFeatured ? 'Remove' : 'Feature'}
                                         </button>
                                     </div>
-                                </div>
-                            );
-                        })}
+                                );
+                            })}
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
+                
+                <button 
+                    onClick={handleEndStream}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl transition duration-300 text-lg shadow-lg shadow-red-600/30 border border-red-500/50"
+                >
+                    End Live
+                </button>
+            </div>
+
         </div>
 
-        {/* End Button */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
-            <button 
-                onClick={handleEndStream}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 text-lg shadow-lg focus:outline-none focus:ring-4 focus:ring-red-400"
-                aria-label="End live stream"
-            >
-                End Live
-            </button>
-        </div>
       </div>
-      <style>{`.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }`}</style>
+      <style>{`.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; } .mask-gradient-to-t { mask-image: linear-gradient(to bottom, transparent, black 10%); }`}</style>
     </div>
   );
 };

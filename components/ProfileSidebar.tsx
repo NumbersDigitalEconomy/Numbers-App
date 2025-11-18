@@ -3,7 +3,7 @@ import React from 'react';
 import { User, Negotiation, FollowRequest } from '../types';
 import FollowerCampaign from './FollowerCampaign';
 import { CameraIcon } from './icons';
-import AboutApp from './AboutApp';
+// import AboutApp from './AboutApp'; // Removed import
 
 interface ProfileSidebarProps {
   currentUser: User;
@@ -116,7 +116,7 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
           </div>
       </div>
       <FollowerCampaign currentUser={currentUser} onStartCampaign={onStartCampaign} />
-      <AboutApp />
+      {/* <AboutApp /> */}
       {currentUser.followerApprovalMode === 'manual' && (
         <div className="mt-8">
             <h3 className="text-xl font-semibold border-b border-brand-surface-light pb-2">Follow Requests</h3>

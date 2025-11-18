@@ -31,7 +31,7 @@ const AboutApp: React.FC = () => {
                         <h4 className="font-bold text-brand-text-primary mb-1">The 'N' Economy: M-Points & USD</h4>
                         <ul className="list-disc list-inside space-y-2">
                             <li>
-                                <strong>M-Points:</strong> This is the platform's currency for all activities. You can deposit USD to get M-points in your Wallet.
+                                <strong>M-Points:</strong> This is the platform's currency for all activities. You can deposit USD to get M-points in your Wallet. <span className="font-semibold text-brand-secondary">1.00 USD converts to M50,000</span> when depositing.
                             </li>
                             <li>
                                 <strong>USD Earnings:</strong> M-points you earn are instantly converted to USD. The conversion rate is tiered to reward larger earnings!
@@ -40,6 +40,9 @@ const AboutApp: React.FC = () => {
                                     <li><strong>Premium Rate:</strong> For transactions of M200,000 or more, you get a better rate of <span className="font-semibold text-brand-primary">M100,000 to $0.60 USD</span>!</li>
                                     <li><strong>Gifts/Donations:</strong> M-points received as gifts are always converted at the standard rate, regardless of the amount.</li>
                                 </ul>
+                            </li>
+                            <li>
+                                <strong>Platform Share:</strong> Users get <span className="font-semibold text-brand-primary">50%</span> of all earned M-points, except for Gifts and products purchased from the Shopping Mall which have their own M-points share rates.
                             </li>
                             <li>
                                 <strong>Convert USD to M:</strong> You can manually convert your earned USD back into M-points at any time in your Wallet, giving you more to spend on platform activities.

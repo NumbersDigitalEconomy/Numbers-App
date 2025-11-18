@@ -48,11 +48,20 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
-      // Use ideal constraints to prevent "Could not start video source" errors
-      const constraints = {
-        video: { width: { ideal: 640 }, height: { ideal: 480 } }
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      
+      let stream: MediaStream;
+      try {
+        // Try ideal constraints first to get a good aspect ratio/resolution
+        const constraints = {
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }
+        };
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        console.warn("Preferred camera constraints failed, retrying with defaults...", err);
+        // Fallback to basic constraints which are much less likely to fail on varied hardware
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -61,7 +70,7 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
       setNewAvatar(null);
     } catch (err) {
       console.error("Error accessing camera:", err instanceof Error ? err.message : err);
-      alert("Could not access your camera. Please check permissions. Error: " + (err instanceof Error ? err.message : String(err)));
+      alert("Could not access your camera. Please check permissions and ensure no other app is using it. Error: " + (err instanceof Error ? err.message : String(err)));
     }
   };
   
@@ -76,6 +85,11 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
             const dataUrl = canvas.toDataURL('image/png');
             setNewAvatar(dataUrl);
             setShowCamera(false);
+            // Stop the stream after capture
+            if (streamRef.current) {
+                streamRef.current.getTracks().forEach(track => track.stop());
+                streamRef.current = null;
+            }
         }
     }
   };

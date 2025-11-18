@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { User } from '../types';
 import { CloseIcon } from './icons';
@@ -43,7 +44,7 @@ const OfferServiceModal: React.FC<OfferServiceModalProps> = ({ isOpen, onClose, 
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-start z-[102] pt-10 overflow-y-auto">
-      <div className="bg-brand-surface p-8 rounded-lg shadow-2xl w-full max-w-2xl relative animate-fade-in my-auto">
+      <div className="bg-brand-surface p-8 rounded-lg shadow-2xl w-full max-w-2xl relative animate-fade-in mb-10">
         <button onClick={onClose} className="absolute top-4 right-4 text-brand-text-secondary hover:text-white">
           <CloseIcon className="w-6 h-6" />
         </button>

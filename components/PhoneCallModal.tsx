@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { User } from '../types';
 import { CloseIcon, PhoneIcon, SmsIcon, EmailIcon, PaperclipIcon } from './icons';
@@ -337,8 +336,8 @@ const PhoneCallModal: React.FC<PhoneCallModalProps> = ({ isOpen, onClose, curren
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-center z-50 animate-fade-in">
-      <div className="bg-brand-surface p-6 rounded-lg shadow-2xl w-full max-w-sm relative flex flex-col" style={{minHeight: '600px'}}>
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-start z-50 animate-fade-in pt-10 overflow-y-auto">
+      <div className="bg-brand-surface p-6 rounded-lg shadow-2xl w-full max-w-sm relative flex flex-col mb-10" style={{minHeight: '600px'}}>
         <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-bold text-brand-secondary">World Phone</h2>
             <button onClick={handleClose} className="text-brand-text-secondary hover:text-white"><CloseIcon className="w-6 h-6" /></button>
