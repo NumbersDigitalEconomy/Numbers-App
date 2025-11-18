@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { CameraIcon, CloseIcon } from './icons';
 
@@ -47,11 +48,9 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
+      // Use ideal constraints to prevent "Could not start video source" errors
       const constraints = {
-        video: {
-          width: { ideal: 3840 },
-          height: { ideal: 2160 }
-        }
+        video: { width: { ideal: 640 }, height: { ideal: 480 } }
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       streamRef.current = stream;
@@ -61,8 +60,8 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
       setShowCamera(true);
       setNewAvatar(null);
     } catch (err) {
-      console.error("Error accessing camera:", err);
-      alert("Could not access your camera. Please check permissions.");
+      console.error("Error accessing camera:", err instanceof Error ? err.message : err);
+      alert("Could not access your camera. Please check permissions. Error: " + (err instanceof Error ? err.message : String(err)));
     }
   };
   
@@ -97,56 +96,51 @@ const EditProfilePictureModal: React.FC<EditProfilePictureModalProps> = ({ isOpe
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-start z-50 pt-20">
-      <div className="bg-brand-surface p-8 rounded-lg shadow-2xl w-full max-w-lg relative animate-fade-in">
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-center z-50">
+      <div className="bg-brand-surface p-6 rounded-lg shadow-2xl w-full max-w-lg relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-brand-text-secondary hover:text-white">
           <CloseIcon className="w-6 h-6" />
         </button>
-        <h2 className="text-2xl font-bold mb-6 text-center text-brand-secondary">Edit Profile Picture</h2>
+        <h2 className="text-2xl font-bold mb-4">Edit Profile Picture</h2>
         
-        <div className="flex flex-col items-center">
-            {showCamera ? (
-                <div className="w-full bg-black rounded-md overflow-hidden">
-                    <video ref={videoRef} autoPlay playsInline className="w-full h-auto" />
-                </div>
-            ) : (
-                <img src={newAvatar || currentAvatar} alt="Profile Avatar" className="w-48 h-48 rounded-full object-cover border-4 border-brand-secondary" />
-            )}
+        <div className="flex justify-center items-center mb-4 min-h-[200px]">
+          {showCamera ? (
+            <video ref={videoRef} autoPlay playsInline className="w-full h-auto rounded-lg" />
+          ) : (
+            <img src={newAvatar || currentAvatar} alt="Profile preview" className="w-48 h-48 rounded-full object-cover border-4 border-brand-secondary" />
+          )}
         </div>
-
+        
         {showCamera ? (
-            <div className="mt-6 flex justify-center space-x-4">
-                <button onClick={handleCapture} className="bg-brand-primary hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">Capture</button>
-                <button onClick={() => setShowCamera(false)} className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">Cancel</button>
-            </div>
+          <div className="flex justify-center">
+            <button onClick={handleCapture} className="bg-brand-primary hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full">
+              Capture Photo
+            </button>
+          </div>
         ) : (
-            <>
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button onClick={() => fileInputRef.current?.click()} className="w-full bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-3 px-4 rounded-md transition duration-300">Upload Picture</button>
-                    <button onClick={startCamera} className="w-full bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-3 px-4 rounded-md transition duration-300 flex items-center justify-center space-x-2">
-                        <CameraIcon className="w-5 h-5" />
-                        <span>Take Photo</span>
-                    </button>
-                </div>
-                <div className="mt-4">
-                     <button onClick={handleRemove} className="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 font-bold py-3 px-4 rounded-md transition duration-300">Remove Picture</button>
-                </div>
-                {newAvatar && (
-                    <div className="mt-8 flex justify-end space-x-4">
-                         <button onClick={() => setNewAvatar(null)} className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">Cancel</button>
-                         <button onClick={handleSave} className="bg-brand-primary hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">Save</button>
-                    </div>
-                )}
-            </>
+          <div className="space-y-3">
+            <button onClick={() => fileInputRef.current?.click()} className="w-full bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-2 px-4 rounded-lg">
+              Upload a Photo
+            </button>
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+            <button onClick={startCamera} className="w-full bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+              <CameraIcon className="w-5 h-5" />
+              <span>Use Camera</span>
+            </button>
+            <button onClick={handleRemove} className="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 font-bold py-2 px-4 rounded-lg">
+              Remove Current Photo
+            </button>
+          </div>
         )}
 
-        <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            className="hidden"
-            accept="image/png, image/jpeg, image/gif"
-        />
+        <div className="mt-6 flex justify-end space-x-2">
+          <button onClick={onClose} className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-full">
+            Cancel
+          </button>
+          <button onClick={handleSave} disabled={!newAvatar} className="bg-brand-primary hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-full disabled:bg-gray-500 disabled:cursor-not-allowed">
+            Save
+          </button>
+        </div>
       </div>
     </div>
   );

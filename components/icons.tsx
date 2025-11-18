@@ -1,5 +1,6 @@
 
 
+
 import React from 'react';
 
 export const LikeIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
@@ -99,55 +100,55 @@ export const SearchIcon = ({ className = 'w-6 h-6' }: { className?: string }) =>
 
 export const CreditCardIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
     </svg>
 );
 
 export const PayPalIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 16 16">
-        <path d="M14.06 3.713c.12-1.071-.093-1.832-.702-2.526C12.628.356 11.312 0 9.626 0H4.734a.7.7 0 0 0-.691.59L2.005 13.509a.42.42 0 0 0 .415.486h2.756l-.202 1.28a.628.628 0 0 0 .62.726H8.14c.429 0 .793-.31.862-.731l.025-.13.48-3.043.03-.164.001-.007a.35.35 0 0 1 .348-.296H12.5c2.97 0 4.206-1.973 3.442-5.122l-.004-.016-.004-.017-.003-.012a.63.63 0 0 0-.62-.465h-2.96l.202-1.28zM6.51 13.61l.24-1.517a.7.7 0 0 0-.69-.769H4.332l.732-4.665a.7.7 0 0 1 .69-.606h2.806c1.31 0 2.166.654 1.906 2.112l-.452 2.868c-.173 1.089-.926 1.6-2.01 1.6H6.51z"/>
-    </svg>
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.068 21.125h2.48c.53 0 .98-.04 1.348-.12.443-.093.85-.26 1.22-.5.355-.23.637-.533.848-.91.224-.39.336-.853.336-1.387 0-.52-.104-.96-.312-1.32-.208-.36-.5-.633-.875-.82-.375-.187-.82-.28-1.336-.28h-1.27v-2.19h1.15c.875 0 1.563-.213 2.063-.64.5-.427.75-.99.75-1.687 0-.414-.078-.774-.234-1.082a1.78 1.78 0 00-.657-.757c-.29-.187-.64-.28-1.047-.28H8.164v7.502h-1.1v-9.62h4.28c.64 0 1.21.097 1.71.29.5.193.924.49 1.27.89.344.4.58.88.71 1.44.13.56.195 1.153.195 1.78 0 .61-.1 1.178-.3 1.702-.2.524-.504.97-.914 1.336-.41.366-.913.64-1.507.822v.11c.79.17 1.427.51 1.914 1.02.487.51.73 1.16.73 1.95 0 .63-.12 1.22-.36 1.76-.24.54-.58.99-.99 1.35-.42.36-.92.63-1.5.81-.59.18-1.26.27-2.01.27H7.068v-2.125zM15.3 21.125h2.48c.53 0 .98-.04 1.348-.12.443-.093.85-.26 1.22-.5.355-.23.637-.533.848-.91.224-.39.336-.853.336-1.387 0-.52-.104-.96-.312-1.32-.208-.36-.5-.633-.875-.82-.375-.187-.82-.28-1.336-.28h-1.27v-2.19h1.15c.875 0 1.563-.213 2.063-.64.5-.427.75-.99.75-1.687 0-.414-.078-.774-.234-1.082a1.78 1.78 0 00-.657-.757c-.29-.187-.64-.28-1.047-.28h-2.884v7.502h-1.1v-9.62h4.28c.64 0 1.21.097 1.71.29.5.193.924.49 1.27.89.344.4.58.88.71 1.44.13.56.195 1.153.195 1.78 0 .61-.1 1.178-.3 1.702-.2.524-.504.97-.914 1.336-.41.366-.913.64-1.507.822v.11c.79.17 1.427.51 1.914 1.02.487.51.73 1.16.73 1.95 0 .63-.12 1.22-.36 1.76-.24.54-.58.99-.99 1.35-.42.36-.92.63-1.5.81-.59.18-1.26.27-2.01.27H15.3v-2.125z"/></svg>
 );
 
 export const CoinbaseIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-7c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5 2.5-1.12 2.5-2.5-1.12-2.5-2.5-2.5z"/>
-    </svg>
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12zM8.01 8.01h7.98v7.98H8.01V8.01z"/></svg>
 );
 
 export const BankIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
-    </svg>
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2L2 6v2h19V6l-9.5-4zM5 9v8h2V9H5zm4 0v8h2V9H9zm4 0v8h2V9h-2zm4 0v8h2V9h-2zm-1.5 10H15v2H9v-2H7.5c-1.1 0-2 .9-2 2v1h13v-1c0-1.1-.9-2-2-2z"/></svg>
 );
 
 export const CashAppIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 24 24">
-        <path d="M11.8,10.9c-2.27-.59-2.27-2.16 0-2.75C13.52,7.67,14.6,7.26,14.6,6.13c0-1.18-1.22-1.66-2.6-1.66-1.82,0-2.6,0.6-2.6,0.6L8.8,3.75C8.8,3.75,10.15,3,12,3c2.75,0,4.2,1.25,4.2,3.13c0,2.19-1.9,2.95-3.2,3.32c2.27,0.59,2.27,2.16,0,2.75c-1.72,0.48-2.8,0.89-2.8,2.02c0,1.18,1.22,1.66,2.6,1.66c1.82,0,2.8-0.6,2.8-0.6l0.6,1.38c0,0-1.35,0.75-3.4,0.75c-2.75,0-4.2-1.25-4.2-3.13C8.6,12.05,10.5,11.29,11.8,10.9z"/>
-    </svg>
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM12 18.5c-3.59 0-6.5-2.91-6.5-6.5S8.41 5.5 12 5.5s6.5 2.91 6.5 6.5-2.91 6.5-6.5 6.5zm-1-8H9.5v3h1.5v-3zm3 0h-1.5v3H14v-3z"/></svg>
 );
 
 export const ZelleIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 6h14L9 18h10" />
-    </svg>
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.5 13H11v-2h4.5c.83 0 1.5-.67 1.5-1.5S16.33 10 15.5 10h-3c-.83 0-1.5-.67-1.5-1.5S11.67 7 12.5 7H16v2h-3.5c-.28 0-.5.22-.5.5s.22.5.5.5h3c1.93 0 3.5 1.57 3.5 3.5S17.43 15 15.5 15z"/></svg>
 );
 
 export const PaystackIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 24 24">
-        <path d="M19.46 4.2H4.54C3.2 4.2 2.1 5.3 2.1 6.64v1.85c0 .35.28.63.63.63h18.54c.35 0 .63-.28.63-.63V6.64c0-1.34-1.1-2.44-2.44-2.44zM21.9 10.38H2.1c-.35 0-.63.28-.63.63v4.61c0 1.34 1.1 2.44 2.44 2.44h14.92c1.34 0 2.44-1.1 2.44-2.44v-4.61c0-.35-.28-.63-.63-.63z" />
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM12 5c-3.86 0-7 3.14-7 7s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm0 12c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>
+);
+
+export const BitcoinIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.25 14.5h-1.5v2h-1.5v-2h-3v-1.5h3v-7h-3V6h3V4h1.5v2h1.5v1.5h-1.5v7h1.5v1.5z"/></svg>
+);
+
+export const EthereumIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path d="M12 7.77L16.24 12 12 16.23 7.76 12 12 7.77M12 4l-6 8 6 8 6-8-6-8z"/></svg>
+);
+export const FlutterwaveIcon = ({ className = 'w-8 h-8' }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4.99989 12.0001C4.99989 7.58182 8.58161 4.00012 12.9999 4.00012C17.4182 4.00012 20.9999 7.58182 20.9999 12.0001C20.9999 16.4184 17.4182 20.0001 12.9999 20.0001C8.58161 20.0001 4.99989 16.4184 4.99989 12.0001Z" fill="#F5A623"/>
+        <path d="M12.9999 4.00011L10.9284 10.0295H15.0713L12.9999 4.00011Z" fill="white"/>
+        <path d="M8.28564 10.7042L4.99994 12L8.28564 13.2958V10.7042Z" fill="white"/>
+        <path d="M12.9999 20L15.0713 13.9706H10.9284L12.9999 20Z" fill="white"/>
+        <path d="M17.7142 13.2958L20.9999 12L17.7142 10.7042V13.2958Z" fill="white"/>
     </svg>
 );
 
+// FIX: Added missing icon components to resolve compilation errors.
 export const LogoutIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-    </svg>
-);
-
-export const MoreOptionsIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v.01M12 12v.01M12 19v.01" />
     </svg>
 );
 
@@ -157,43 +158,63 @@ export const PhoneIcon = ({ className = 'w-6 h-6' }: { className?: string }) => 
     </svg>
 );
 
-export const SmsIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+export const MessengerIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
     </svg>
 );
 
-export const EmailIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+export const BriefcaseIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+    </svg>
+);
+
+export const MoreOptionsIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
     </svg>
 );
 
 export const GiftIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V6a2 2 0 00-2 2h2zm0 0h.01M12 15h.01M12 18h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12a3 3 0 116 0 3 3 0 01-6 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 10h.01M15 10h.01M12 6a.5.5 0 01.5.5V7a.5.5 0 01-1 0v-.5A.5.5 0 0112 6zM20 12h-1M5 12H4" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
     </svg>
 );
 
-export const BitcoinIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 16 16">
-      <path d="M5.5 13.5v-11h1v1.177c.33-.12.676-.22 1.037-.295.345-.072.705-.11 1.082-.11.41 0 .8.045 1.16.135.34.086.65.21.915.365.265.155.485.35.66.58.175.23.305.495.39.79.085.295.125.615.125.96 0 .3-.03.58-.09.84a1.8 1.8 0 0 1-.255.655c-.11.23-.25.435-.415.615s-.355.33-.57.45a2.7 2.7 0 0 1-.74.255v.025a2.5 2.5 0 0 1 .745.28c.225.12.425.27.595.45s.31.385.41.61c.1.225.15.48.15.765 0 .345-.045.67-.135.975s-.22.575-.385.815a2.6 2.6 0 0 1-.61.615c-.24.19-.52.34-.84.45s-.665.165-1.03.165c-.415 0-.82-.05-1.215-.15-.39-.1-.75-.25-1.07-.45V13.5h-1zm1.323-4.633c.135-.08.28-.145.435-.195.155-.05.32-.075.495-.075.25 0 .485.035.695.105.21.07.395.17.555.29.16.12.295.265.4.435.105.17.16.36.16.57 0 .22-.055.42-.165.6-.11.18-.255.335-.435.46-.175.12-.38.21-.61.27-.23.06-.475.09-.735.09-.18 0-.35-.02-.51-.06s-.31-.09-.45-.165v-2.28zm.01 3.535v1.84c.155.115.32.21.5.285.175.075.36.115.55.115.285 0 .545-.045.78-.135.235-.09.44-.22.61-.39.17-.17.3-.38.39-.625.09-.245.135-.52.135-.82 0-.27-.05-.515-.15-.735s-.23-.405-.4-.555c-.17-.15-.37-.265-.6-.35a3.1 3.1 0 0 0-.73-.135c-.175 0-.345.02-.505.06s-.31.09-.455.155v2.25z"/>
-      <path d="M8 16a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8z"/>
+export const SmsIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
     </svg>
 );
 
-export const EthereumIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12,1.75l-6.06,10.5l6.06,3.69l6.06,-3.69l-6.06,-10.5zM12,17.25l6.06,-3.69l-6.06,7.69l-6.06,-7.69l6.06,3.69z"/>
+export const EmailIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+    </svg>
+);
+
+export const GoogleIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21.35,11.1h-9.1v2.7h5.1c-0.2,1.7-1.4,3.1-3.1,3.1c-1.9,0-3.4-1.5-3.4-3.4s1.5-3.4,3.4-3.4c0.9,0,1.7,0.3,2.3,0.9l2-2 C16.5,5.7,14.4,5,12.25,5C8.8,5,6.1,7.7,6.1,11.1s2.7,6.1,6.15,6.1c3.2,0,5.7-2.5,5.7-5.9C22,11.7,21.7,11.4,21.35,11.1z"/>
+    </svg>
+);
+
+export const FacebookIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.128 22 16.991 22 12z" />
+    </svg>
+);
+
+export const AppleIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M14.288 1.48a1.993 1.993 0 0 0-2.576 0C10.74 2.41 8.61 4.542 8.61 7.21c0 2.37 1.571 4.29 3.018 4.29 1.447 0 2.894-1.68 2.894-3.957 0-1.21-.572-2.313-1.234-3.063zM12.42 12.3c-2.43 0-4.686 1.766-4.686 4.983 0 3.23 2.15 5.25 4.52 5.25 1.15 0 2.1-.47 3.01-.47s1.77.47 2.82.47c2.53 0 4.68-2.12 4.68-5.38 0-4.01-4.01-6.19-4.85-6.19a4.782 4.782 0 0 0-4.23 1.337h-.01.007z"/>
     </svg>
 );
 
 export const PaintBrushIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414l-2.122-2.122" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
     </svg>
 );
 
@@ -203,9 +224,9 @@ export const NotificationIcon = ({ className = 'w-6 h-6' }: { className?: string
     </svg>
 );
 
-export const MessengerIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+export const UsersIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm6-11a4 4 0 11-8 0 4 4 0 018 0z" />
     </svg>
 );
 
@@ -217,41 +238,18 @@ export const SendIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
 
 export const DollarSignIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 6v-1m0-1V4m0 2.01V8m0 0h.01M12 16c-1.11 0-2.08-.402-2.599-1M12 16v1m0-1v-.01M12 18v1m0 1v1m0-2.01V16m0 0h.01" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a1 1 0 00-1 1v2.01a1 1 0 002 0V2a1 1 0 00-1-1zm0 22a1 1 0 00-1-1v-2.01a1 1 0 002 0V22a1 1 0 00-1-1z" />
-        <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2" />
-        <path d="M12 1a1 1 0 00-1 1v2.01a1 1 0 002 0V2a1 1 0 00-1-1zm0 22a1 1 0 00-1-1v-2.01a1 1 0 002 0V22a1 1 0 00-1-1z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 12m-10 0a10 10 0 1020 0 10 10 0 10-20 0" />
-    </svg>
-);
-
-export const UsersIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.122-1.28-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.122-1.28.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 12v-2m0 2v2m0 2v2m0 2v1m-6-8.598A2.992 2.992 0 007.002 12c0 1.657 1.343 3 3 3s3-1.343 3-3-1.343-3-3-3S9.657 7 7.002 7M12 19a9 9 0 100-18 9 9 0 000 18z" />
     </svg>
 );
 
 export const ExpandIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4h4m12 4V4h-4M4 16v4h4m12-4v4h-4" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
     </svg>
 );
 
-export const GoogleIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+export const StoreIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
     </svg>
-);
-
-export const FacebookIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.85z" fill="#1877F2"/>
-    </svg>
-);
-
-export const AppleIcon = ({ className = 'w-6 h-6' }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M486.83 334.32c-20.94 34.8-53.47 62.4-91.89 74.5-35.34 11.1-70.67 3.3-95.21-2.2-22.92-5.1-50-10.5-80-8.8-31.5 1.8-63.49 10.4-89.41 29.1-27.1 19.4-44.5 49.3-51.7 80.2.2 0 .5-1.3.8-2.9 3.4-19.1 11-38.3 22.8-56.1 12.3-18.5 28.6-35.3 48.6-49.3 22.3-15.5 48.6-26.6 77.2-31.6 28-5 56.4-3.5 83.2 4.4 27.5 8.1 53.8 19.3 77.2 35.2 6.5 4.5 13.1 9 19.6 13.5 14.1 9.5 28.5 18.2 44.5 24.8 11.1 4.6 22.1 8.5 33.3 11.4-11.4-19.1-17.9-40.4-19.5-62.8-1.5-22.1 4.5-44.8 13.8-65.7 8.8-20.1 21.2-38.5 36.8-54.5 1.5-1.5 2.9-3 4.4-4.5zM358.55 129.42c26.7-32.9 42.8-73.4 33.4-114.2-46.1 2.3-91.2 24.5-120.4 54.1-25.1 25.5-44.3 61.6-41.2 99.4 47.6-1.5 91.2-23.2 128.2-39.3z"/></svg>
 );

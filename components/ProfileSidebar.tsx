@@ -1,7 +1,8 @@
+
 import React from 'react';
 import { User, Negotiation, FollowRequest } from '../types';
 import FollowerCampaign from './FollowerCampaign';
-import { MIcon, CameraIcon } from './icons';
+import { CameraIcon } from './icons';
 import AboutApp from './AboutApp';
 
 interface ProfileSidebarProps {

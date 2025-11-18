@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { User } from '../types';
 import { PhoneIcon, MicIcon, VideoIcon, CloseIcon } from './icons';
@@ -26,12 +27,9 @@ const VideoCallModal: React.FC<VideoCallModalProps> = ({ isOpen, onClose, partne
 
       const startStream = async () => {
         try {
+          // Use ideal constraints to prevent "Could not start video source" errors
           const constraints = {
-            video: type === 'video' ? {
-              width: { ideal: 3840 },
-              height: { ideal: 2160 },
-              frameRate: { ideal: 30 }
-            } : false,
+            video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 } } : false,
             audio: true
           };
           const stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -48,8 +46,8 @@ const VideoCallModal: React.FC<VideoCallModalProps> = ({ isOpen, onClose, partne
               }
           }, 2000);
         } catch (err) {
-          console.error("Error accessing camera/mic:", err);
-          alert("Could not access camera/mic. Please check permissions and try again.");
+          console.error("Error accessing camera/mic:", err instanceof Error ? err.message : err);
+          alert("Could not access camera/mic. Please check permissions and try again. Error: " + (err instanceof Error ? err.message : String(err)));
           onClose(0);
         }
       };

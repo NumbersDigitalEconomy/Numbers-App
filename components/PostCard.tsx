@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Post, PostType, User } from '../types';
-import { LikeIcon, CommentIcon, ShareIcon, DmIcon, MoreOptionsIcon } from './icons';
+import { LikeIcon, CommentIcon, ShareIcon, DmIcon, MoreOptionsIcon, GiftIcon } from './icons';
 import CommentSection from './CommentSection';
 import DMModal from './DMModal';
 
@@ -21,9 +21,10 @@ interface PostCardProps {
   onUpdatePost: (postId: string, newContentOrCaption: string) => void;
   onUpdateComment: (postId: string, commentId: string, newContent: string) => void;
   onBlockUser: (userId: string) => void;
+  onOpenGiftModal: (target: { type: 'post' | 'comment'; postId: string; commentId?: string; recipientName: string; }) => void;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post, currentUser, isFollowing, onInteraction, onVideoWatch, onPaidFollow, onShare, onSendDm, onNegotiate, onReportPost, onReportComment, onReportUser, onUpdatePost, onUpdateComment, onBlockUser }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, currentUser, isFollowing, onInteraction, onVideoWatch, onPaidFollow, onShare, onSendDm, onNegotiate, onReportPost, onReportComment, onReportUser, onUpdatePost, onUpdateComment, onBlockUser, onOpenGiftModal }) => {
   const [showComments, setShowComments] = useState(false);
   const [isDmModalOpen, setIsDmModalOpen] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
@@ -121,7 +122,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUser, isFollowing, onI
                             <span className="absolute bottom-0 right-0 block h-3.5 w-3.5 rounded-full bg-red-500 border-2 border-brand-surface"></span>
                         </div>
                         <div>
-                            <p className="font-bold">{post.author.firstName} {post.author.lastName}</p>
+                            <p className="font-bold">{post.author.firstName} ${post.author.lastName}</p>
                             <p className="text-sm text-brand-text-secondary">{post.timestamp}</p>
                         </div>
                     </div>
@@ -263,12 +264,15 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUser, isFollowing, onI
           <button onClick={handleShareClick} className="flex items-center space-x-2 hover:bg-brand-surface-light p-2 rounded-md transition-colors w-full justify-center">
             <ShareIcon /> <span>{post.shares}</span>
           </button>
+          <button onClick={() => onOpenGiftModal({type: 'post', postId: post.id, recipientName: `${post.author.firstName} ${post.author.lastName}`})} className="flex items-center space-x-2 hover:bg-brand-surface-light p-2 rounded-md transition-colors w-full justify-center">
+            <GiftIcon /> <span>{post.gifts?.length || 0}</span>
+          </button>
           <button onClick={() => setIsDmModalOpen(true)} className="flex items-center space-x-2 hover:bg-brand-surface-light p-2 rounded-md transition-colors w-full justify-center">
             <DmIcon /> <span>{post.dms}</span>
           </button>
         </div>
 
-        {showComments && <div className="p-5"><CommentSection postId={post.id} comments={post.comments} currentUser={currentUser} onInteraction={(cost) => handleInteraction(cost)} onReportComment={onReportComment} onReportUser={onReportUser} onUpdateComment={onUpdateComment} onBlockUser={onBlockUser} /></div>}
+        {showComments && <div className="p-5"><CommentSection postId={post.id} comments={post.comments} currentUser={currentUser} onInteraction={(cost) => handleInteraction(cost)} onReportComment={onReportComment} onReportUser={onReportUser} onUpdateComment={onUpdateComment} onBlockUser={onBlockUser} onOpenGiftModal={onOpenGiftModal} /></div>}
       </div>
       <DMModal
         isOpen={isDmModalOpen}

@@ -1,7 +1,6 @@
 
-
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { User, Post, PostType, Comment, ChatMessage, ChatMessageType, Negotiation, CommentType, FollowRequest, LiveStreamAnalytics, Theme, Notification, ActiveCall, GroupConversation, ActiveGroupCall, Status, StatusType } from './types';
+import { User, Post, PostType, Comment, ChatMessage, ChatMessageType, Negotiation, CommentType, FollowRequest, LiveStreamAnalytics, Theme, Notification, ActiveCall, GroupConversation, ActiveGroupCall, Status, StatusType, ServiceOffering, EmergencyServiceType, EmergencyContact, Product, ProductCategory, Profession } from './types';
 import Header from './components/Header';
 import Feed from './components/Feed';
 import ProfileSidebar from './components/ProfileSidebar';
@@ -21,6 +20,13 @@ import StartGroupCallModal from './components/StartGroupCallModal';
 import GroupVideoCallModal from './components/GroupVideoCallModal';
 import FollowsListModal from './components/FollowsListModal';
 import StatusViewerModal from './components/StatusViewerModal';
+import AvailableServices from './components/AvailableServices';
+import OfferServiceModal from './components/OfferServiceModal';
+import ServiceViewerModal from './components/ServiceViewerModal';
+import EmploymentModal from './components/SOSModal';
+import ShoppingMall from './components/Marketplace';
+import AddProductModal from './components/AddProductModal';
+import GiftModal from './components/GiftModal';
 
 
 // --- THEME DATA ---
@@ -113,10 +119,13 @@ const themes: Theme[] = [
 
 // --- MOCK DATA ---
 const createMockUser = (
-    id: string, firstName: string, lastName: string, avatarId: number, gender: 'Male' | 'Female' | 'Non-binary' | string,
+    id: string, firstName: string, lastName: string, avatarId: number, gender: 'Male' | 'Female',
     country: string, ethnicity: string, age: number, city: string, state: string,
     maritalStatus: User['maritalStatus'], lastSeen: string, isOnline = false,
-    followerApprovalMode: 'manual' | 'automatic' = 'automatic'
+    followerApprovalMode: 'manual' | 'automatic' = 'automatic',
+    profession?: Profession,
+    emergencyContactInfo?: EmergencyContact,
+    coordinates?: { lat: number, lng: number }
 ): User => ({
   id,
   firstName,
@@ -148,16 +157,32 @@ const createMockUser = (
   isSuspended: false,
   followerApprovalMode,
   blockedUserIds: [],
+  profession,
+  emergencyContactInfo,
+  coordinates,
 });
 
 
 const mockUsers: User[] = [
-  createMockUser('user1', 'Alex', 'Johnson', 1025, 'Male', 'USA', 'Caucasian', 28, 'San Francisco', 'CA', 'Single', 'Online', false, 'automatic'),
-  createMockUser('user2', 'Maria', 'Garcia', 102, 'Female', 'Spain', 'Hispanic', 34, 'Barcelona', 'Catalonia', 'Married', 'Online', true, 'automatic'),
-  createMockUser('user3', 'Kenji', 'Tanaka', 218, 'Male', 'Japan', 'Asian', 22, 'Tokyo', 'Tokyo', 'Single', '1h ago', false, 'manual'),
-  createMockUser('user4', 'Fatima', 'Ahmed', 433, 'Female', 'Egypt', 'Middle Eastern', 29, 'Cairo', 'Cairo', 'In a Relationship', 'Online', true, 'automatic'),
-  createMockUser('user5', 'David', 'Smith', 500, 'Male', 'UK', 'Caucasian', 45, 'London', 'England', 'Married', '3h ago', false, 'automatic'),
-  createMockUser('user6', 'Chloe', 'Dubois', 603, 'Female', 'France', 'Caucasian', 26, 'Paris', 'Île-de-France', 'Complicated', 'Online', true, 'manual'),
+  createMockUser('user1', 'Alex', 'Johnson', 1025, 'Male', 'USA', 'Caucasian', 28, 'San Francisco', 'CA', 'Single', 'Online', false, 'automatic', Profession.TEACHER),
+  createMockUser('user2', 'Maria', 'Garcia', 102, 'Female', 'Spain', 'Hispanic', 34, 'Barcelona', 'Catalonia', 'Married', 'Online', true, 'automatic', Profession.HAIR_DRESSER),
+  createMockUser('user3', 'Kenji', 'Tanaka', 218, 'Male', 'Japan', 'Asian', 22, 'Tokyo', 'Tokyo', 'Single', '1h ago', false, 'manual', Profession.AVAILABLE_TO_WORK),
+  createMockUser('user4', 'Fatima', 'Ahmed', 433, 'Female', 'Egypt', 'Middle Eastern', 29, 'Cairo', 'Cairo', 'In a Relationship', 'Online', true, 'automatic', Profession.THERAPIST),
+  createMockUser('user5', 'David', 'Smith', 500, 'Male', 'UK', 'Caucasian', 45, 'London', 'England', 'Married', '3h ago', false, 'automatic', Profession.MECHANIC),
+  createMockUser('user6', 'Chloe', 'Dubois', 603, 'Female', 'France', 'Caucasian', 26, 'Paris', 'Île-de-France', 'Complicated', 'Online', true, 'manual', Profession.DELIVERY_SERVICE),
+  // Emergency Service Users (with mock coordinates near San Francisco for demo)
+  createMockUser('service1', 'Officer', 'Davis', 782, 'Male', 'USA', 'Caucasian', 38, 'San Francisco', 'CA', 'Married', 'Online', true, 'automatic', 
+    Profession.POLICE, { serviceType: EmergencyServiceType.POLICE, stationName: 'SFPD Central Station' }, 
+    { lat: 37.794, lng: -122.408 }), // Approx. location
+  createMockUser('service2', 'Dr. Emily', 'Chen', 888, 'Female', 'USA', 'Asian', 42, 'San Francisco', 'CA', 'Single', 'Online', true, 'automatic',
+    Profession.DOCTOR, { serviceType: EmergencyServiceType.DOCTOR, stationName: 'SF General Hospital' },
+    { lat: 37.755, lng: -122.405 }),
+  createMockUser('service3', 'Firefighter', 'Mike', 911, 'Male', 'USA', 'Caucasian', 35, 'Oakland', 'CA', 'Married', '2h ago', false, 'automatic',
+    Profession.FIREFIGHTER, { serviceType: EmergencyServiceType.FIREFIGHTER, stationName: 'Oakland Fire Dept. Station 1' },
+    { lat: 37.804, lng: -122.271 }), // Farther away, won't show up initially
+  createMockUser('service4', 'Sarah', 'Jones', 651, 'Female', 'USA', 'African American', 31, 'San Francisco', 'CA', 'Single', 'Online', true, 'automatic',
+    Profession.LAWYER, { serviceType: EmergencyServiceType.LAWYER, stationName: 'Jones & Associates Law Firm' },
+    { lat: 37.785, lng: -122.401 }),
 ];
 mockUsers[1].interests = ['Art', 'History', 'Travel'];
 mockUsers[2].hashtags = ['#anime', '#gamedev'];
@@ -168,8 +193,8 @@ const mockFollowers = [mockUsers[1], mockUsers[3], mockUsers[4], mockUsers[5]];
 mockUsers[0].seekingFollowers = { active: true, target: 50, gained: 12, reward: 100 };
 
 const mockCurrentUser: User = {
-    ...createMockUser('currentUser', 'Micah', 'Aruakpor', 1005, 'Non-binary', 'Canada', 'Mixed', 31, 'Toronto', 'ON', 'Single', 'Online', true, 'manual'),
-    mBalance: 100000,
+    ...createMockUser('currentUser', 'Micah', 'Aruakpor', 1005, 'Male', 'Canada', 'Mixed', 31, 'Toronto', 'ON', 'Single', 'Online', true, 'manual', Profession.AVAILABLE_TO_WORK),
+    mBalance: 1000000,
     usdBalance: 5.50,
     followers: mockFollowers.length,
     blockedUserIds: [],
@@ -196,12 +221,12 @@ mockCurrentUser.statuses = mockCurrentUserStatuses;
 mockCurrentUser.seekingFollowers = { active: true, target: 100, gained: 25, reward: 120 };
 
 const createMockComments = (): Comment[] => ([
-    { id: `c${Math.random()}`, author: mockUsers[1], type: CommentType.TEXT, content: "This is amazing!", likes: 5, replies: [], reports: 0},
+    { id: `c${Math.random()}`, author: mockUsers[1], type: CommentType.TEXT, content: "This is amazing!", likes: 5, replies: [], reports: 0, gifts: []},
     { id: `c${Math.random()}`, author: mockUsers[2], type: CommentType.TEXT, content: "Great content, keep it up.", likes: 12, replies: [
-        { id: `c${Math.random()}`, author: mockCurrentUser, type: CommentType.TEXT, content: "I agree!", likes: 2, replies: [], reports: 0}
-    ], reports: 0},
-    { id: `c${Math.random()}`, author: mockUsers[3], type: CommentType.VIDEO, content: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", likes: 8, replies: [], reports: 0},
-    { id: `c${Math.random()}`, author: mockUsers[4], type: CommentType.VOICE_NOTE, content: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", likes: 3, replies: [], reports: 0},
+        { id: `c${Math.random()}`, author: mockCurrentUser, type: CommentType.TEXT, content: "I agree!", likes: 2, replies: [], reports: 0, gifts: []}
+    ], reports: 0, gifts: []},
+    { id: `c${Math.random()}`, author: mockUsers[3], type: CommentType.VIDEO, content: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", likes: 8, replies: [], reports: 0, gifts: []},
+    { id: `c${Math.random()}`, author: mockUsers[4], type: CommentType.VOICE_NOTE, content: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", likes: 3, replies: [], reports: 0, gifts: []},
 ]);
 
 const initialPosts: Post[] = [
@@ -221,6 +246,7 @@ const initialPosts: Post[] = [
     comments: [],
     sharerIds: [],
     reports: 0,
+    gifts: [],
   },
   {
     id: 'post1',
@@ -239,6 +265,7 @@ const initialPosts: Post[] = [
     comments: createMockComments(),
     sharerIds: [],
     reports: 0,
+    gifts: [],
   },
   {
     id: 'post2',
@@ -257,6 +284,7 @@ const initialPosts: Post[] = [
     comments: createMockComments(),
     sharerIds: [],
     reports: 0,
+    gifts: [],
   },
   {
     id: 'post3',
@@ -274,6 +302,7 @@ const initialPosts: Post[] = [
     comments: createMockComments(),
     sharerIds: ['user1'], // Shared by Alex for testing purposes
     reports: 0,
+    gifts: [],
   },
 ];
 
@@ -286,6 +315,35 @@ const initialNegotiations: Negotiation[] = [
         status: 'pending',
     }
 ];
+
+const initialServiceOfferings: ServiceOffering[] = [
+    {
+        id: 'serv1',
+        user: mockUsers[3], // Fatima Ahmed
+        title: 'Professional Arabic-English Translation',
+        description: 'I am a native Arabic speaker with a degree in English literature. I can provide fast and accurate translations for documents, websites, and marketing materials. 10 years of experience.',
+        rate: 150000, // M per document
+        viewOffer: 500, // M paid to viewer
+    },
+    {
+        id: 'serv2',
+        user: mockUsers[4], // David Smith
+        title: 'Financial Consulting for Startups',
+        description: 'Ex-investment banker with a passion for helping new businesses succeed. I can help with business plans, financial modeling, and fundraising strategies. Let\'s get your startup funded!',
+        rate: 500000, // M per hour consultation
+        viewOffer: 1000,
+    }
+];
+
+const initialProducts: Product[] = [
+    { id: 'prod1', seller: mockUsers[0], name: 'High-Performance Gaming Mouse', description: 'Ergonomic gaming mouse with customizable RGB lighting and 16,000 DPI sensor.', priceM: 6500000, category: ProductCategory.ELECTRONICS, mediaUrl: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', stock: 15, likes: 125, shares: 12, dms: 3, comments: [], reports: 0, views: 0, watchTime: 0, fundsGenerated: 0 },
+    { id: 'prod2', seller: mockUsers[1], name: 'Hand-Painted Silk Scarf', description: 'A beautiful, one-of-a-kind silk scarf painted with floral designs. Made in Barcelona.', priceM: 8000000, category: ProductCategory.FASHION, mediaUrl: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', stock: 5, likes: 210, shares: 30, dms: 8, comments: createMockComments(), reports: 1, views: 0, watchTime: 0, fundsGenerated: 0 },
+    { id: 'prod3', seller: mockUsers[2], name: 'Vintage Manga Collection Vol. 1-10', description: 'Rare first edition print of the popular manga series. In excellent condition.', priceM: 12000000, category: ProductCategory.BOOKS, mediaUrl: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', stock: 1, likes: 45, shares: 5, dms: 1, comments: [], reports: 0, views: 0, watchTime: 0, fundsGenerated: 0 },
+    { id: 'prod4', seller: mockCurrentUser, name: 'Minimalist Desk Lamp', description: 'Sleek and modern LED desk lamp with adjustable brightness. Perfect for any workspace.', priceM: 4500000, category: ProductCategory.HOME_GOODS, mediaUrl: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', stock: 20, likes: 88, shares: 10, dms: 2, comments: [], reports: 0, views: 0, watchTime: 0, fundsGenerated: 0 },
+    { id: 'prod5', seller: mockCurrentUser, name: 'Professional Drone Quadcopter', description: '4K camera drone with 30-minute flight time and intelligent flight modes.', priceM: 99000000, category: ProductCategory.ELECTRONICS, mediaUrl: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', stock: 8, likes: 302, shares: 41, dms: 15, comments: [], reports: 0, views: 0, watchTime: 0, fundsGenerated: 0 },
+];
+
+mockCurrentUser.products = initialProducts.filter(p => p.seller.id === mockCurrentUser.id);
 
 const createMockPost = (id: string, author: User, createdAt: Date): Post => {
     const postTypes = [PostType.TEXT, PostType.IMAGE, PostType.VIDEO];
@@ -325,11 +383,16 @@ const createMockPost = (id: string, author: User, createdAt: Date): Post => {
         comments: [],
         sharerIds: [],
         reports: 0,
+        gifts: [],
     };
 };
 // --- END MOCK DATA ---
 
-const M_POINTS_TO_USD_RATE = 0.50 / 100000; // M100,000 -> $0.50
+const BASE_M_POINTS_TO_USD_RATE = 0.50 / 100000; // M100,000 -> $0.50
+const PREMIUM_M_POINTS_TO_USD_RATE = 0.60 / 100000; // M100,000 -> $0.60
+const PREMIUM_CONVERSION_THRESHOLD = 200000;
+const SHOPPING_MALL_M_POINTS_TO_USD_RATE = 1.00 / 100000; // M100,000 -> $1.00
+
 const USD_TO_M_POINTS_RATE = 100000; // $1.00 -> M100,000
 const REPORT_THRESHOLD = 100000;
 const SUSPENSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 1 month
@@ -346,17 +409,42 @@ const generateWorldPhoneNumber = (existingUsers: User[]): string => {
     return newNumber;
 };
 
+const getInitialTheme = (): Theme => {
+  try {
+    const savedThemeName = localStorage.getItem('n-app-theme');
+    if (savedThemeName) {
+      const savedTheme = themes.find(t => t.name === savedThemeName);
+      if (savedTheme) {
+        return savedTheme;
+      }
+    }
+  } catch (error) {
+    console.error("Error reading theme from localStorage", error instanceof Error ? error.message : error);
+  }
+  return themes[0];
+};
+
 
 function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const [theme, setTheme] = useState<Theme>(themes[0]);
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const setTheme = (newTheme: Theme) => {
+    try {
+        localStorage.setItem('n-app-theme', newTheme.name);
+    } catch (error) {
+        console.error("Error saving theme to localStorage", error instanceof Error ? error.message : error);
+    }
+    setThemeState(newTheme);
+  };
+
   const [currentUser, setCurrentUser] = useState<User>(mockCurrentUser);
   const [users, setUsers] = useState<User[]>([...mockUsers, ...mockFollowers, currentUser]);
   const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [followingIds, setFollowingIds] = useState<Set<string>>(new Set(['user1', 'user2']));
-  const [currentView, setCurrentView] = useState<'feed' | 'search' | 'messenger'>('feed');
+  const [currentView, setCurrentView] = useState<'feed' | 'search' | 'messenger' | 'shoppingmall'>('feed');
   const [isEditAvatarModalOpen, setIsEditAvatarModalOpen] = useState(false);
   
   // State for Live Stream feature
@@ -396,6 +484,9 @@ function App() {
 
   // State for Phone Call feature
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
+  
+  // State for Employment feature
+  const [isEmploymentModalOpen, setIsEmploymentModalOpen] = useState(false);
 
   // State for Notifications
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -408,6 +499,27 @@ function App() {
 
   // State for Status Updates
   const [viewingStatusUserId, setViewingStatusUserId] = useState<string | null>(null);
+
+  // State for Services/Jobs
+  const [serviceOfferings, setServiceOfferings] = useState<ServiceOffering[]>(initialServiceOfferings);
+  const [isOfferServiceModalOpen, setIsOfferServiceModalOpen] = useState(false);
+  const [viewingService, setViewingService] = useState<ServiceOffering | null>(null);
+
+  // State for Shopping Mall
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
+
+  // State for Gifting
+  const [giftModalState, setGiftModalState] = useState<{
+    isOpen: boolean;
+    target: {
+        type: 'post' | 'comment' | 'live';
+        postId: string;
+        commentId?: string;
+        recipientName: string;
+    } | null
+  }>({ isOpen: false, target: null });
+
 
   // Apply theme colors as CSS variables
   useEffect(() => {
@@ -456,23 +568,78 @@ function App() {
 
   const onlineFollowers = mockFollowers.filter(f => f.isOnline);
 
+  const getUsdConversionRate = (amountM: number, isGift: boolean = false): number => {
+    if (isGift || amountM < PREMIUM_CONVERSION_THRESHOLD) {
+        return BASE_M_POINTS_TO_USD_RATE;
+    }
+    return PREMIUM_M_POINTS_TO_USD_RATE;
+  };
+
   useEffect(() => {
     // This is just a mock, in a real app this would be managed by a WebSocket or similar
   }, []);
 
   const handleUpdateAvatar = useCallback((avatarDataUrl: string) => {
+    // Use the updater form for setCurrentUser to get the most up-to-date user ID
     setCurrentUser(prevUser => {
-      const updatedUser = { ...prevUser, avatar: avatarDataUrl };
+      const userIdToUpdate = prevUser.id;
 
+      const updateUserAvatarInObject = (user: User): User => {
+        if (user.id === userIdToUpdate) {
+          return { ...user, avatar: avatarDataUrl };
+        }
+        return user;
+      };
+
+      const updateCommentsRecursively = (comments: Comment[]): Comment[] => {
+        return comments.map(comment => ({
+          ...comment,
+          author: updateUserAvatarInObject(comment.author),
+          replies: updateCommentsRecursively(comment.replies || []),
+        }));
+      };
+
+      // Update posts (author and comments)
       setPosts(prevPosts =>
-        prevPosts.map(post =>
-          post.author.id === prevUser.id
-            ? { ...post, author: { ...post.author, avatar: avatarDataUrl } }
-            : post
-        )
+        prevPosts.map(post => ({
+          ...post,
+          author: updateUserAvatarInObject(post.author),
+          comments: updateCommentsRecursively(post.comments),
+        }))
+      );
+
+      // Update negotiations
+      setNegotiations(prevNegs =>
+        prevNegs.map(neg => ({
+          ...neg,
+          fromUser: updateUserAvatarInObject(neg.fromUser),
+          toUser: updateUserAvatarInObject(neg.toUser),
+        }))
+      );
+
+      // Update follow requests
+      setFollowRequests(prevReqs =>
+        prevReqs.map(req => ({
+          ...req,
+          fromUser: updateUserAvatarInObject(req.fromUser),
+          toUser: updateUserAvatarInObject(req.toUser),
+        }))
       );
       
-      return updatedUser;
+      // Update group conversations
+      setGroupConversations(prevGroups => {
+        const newGroups = { ...prevGroups };
+        for (const groupId in newGroups) {
+          newGroups[groupId] = {
+            ...newGroups[groupId],
+            participants: newGroups[groupId].participants.map(updateUserAvatarInObject),
+          };
+        }
+        return newGroups;
+      });
+
+      // Finally, return the new currentUser state
+      return { ...prevUser, avatar: avatarDataUrl };
     });
 
     setIsEditAvatarModalOpen(false);
@@ -485,7 +652,7 @@ function App() {
           return false;
         }
 
-        const fundsToAdd = cost * M_POINTS_TO_USD_RATE;
+        const fundsToAdd = cost * getUsdConversionRate(cost);
 
         setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - cost }));
         
@@ -528,7 +695,7 @@ function App() {
         return false;
     }
     
-    const fundsToAdd = cost * M_POINTS_TO_USD_RATE;
+    const fundsToAdd = cost * getUsdConversionRate(cost);
 
     setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - cost }));
 
@@ -570,7 +737,7 @@ function App() {
               return;
           }
 
-          const fundsToAdd = shareCost * M_POINTS_TO_USD_RATE;
+          const fundsToAdd = shareCost * getUsdConversionRate(shareCost);
 
           setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - shareCost }));
           setUsers(prevUsers => prevUsers.map(u => u.id === authorId ? {...u, usdBalance: u.usdBalance + fundsToAdd} : u));
@@ -644,7 +811,7 @@ function App() {
     }
 
     if (author.followerApprovalMode === 'automatic') {
-        const fundsToAdd = author.seekingFollowers.reward * M_POINTS_TO_USD_RATE;
+        const fundsToAdd = author.seekingFollowers.reward * getUsdConversionRate(author.seekingFollowers.reward);
         setCurrentUser(prev => ({ ...prev, usdBalance: prev.usdBalance + fundsToAdd }));
         const newGained = author.seekingFollowers.gained + 1;
         const isCampaignOver = newGained >= author.seekingFollowers.target;
@@ -693,7 +860,7 @@ function App() {
         const author = users.find(u => u.id === toUser.id);
         if (author && author.seekingFollowers.active) {
             const reward = author.seekingFollowers.reward;
-            const fundsToAdd = reward * M_POINTS_TO_USD_RATE;
+            const fundsToAdd = reward * getUsdConversionRate(reward);
             
             setUsers(prevUsers => prevUsers.map(u => {
                 if (u.id === fromUser.id) return { ...u, usdBalance: u.usdBalance + fundsToAdd };
@@ -749,8 +916,29 @@ function App() {
     setUsers(prevUsers => prevUsers.map(u => u.id === currentUser.id ? currentUser : u));
   }, [currentUser]);
 
-  const handleGoLive = useCallback(() => {
-    const newLivePost: Post = {id: `live_${Date.now()}`, author: currentUser, type: PostType.LIVE, content: 'User is currently live!', timestamp: 'Just now', createdAt: new Date(), views: 0, watchTime: 0, fundsGenerated: 0, likes: 0, shares: 0, dms: 0, comments: [], sharerIds: [], reports: 0, donations: [], liveStreamAnalytics: { peakViewers: 0, newFollowers: 0, totalDonations: 0, viewerHistory: []}};
+  const handleGoLive = useCallback((isConcert: boolean) => {
+    const newLivePost: Post = {
+        id: `live_${Date.now()}`, 
+        author: currentUser, 
+        type: PostType.LIVE, 
+        content: `User is currently ${isConcert ? 'hosting a concert' : 'live'}!`, 
+        timestamp: 'Just now', 
+        createdAt: new Date(), 
+        views: 0, 
+        watchTime: 0, 
+        fundsGenerated: 0, 
+        likes: 0, 
+        shares: 0, 
+        dms: 0, 
+        comments: [], 
+        sharerIds: [], 
+        reports: 0, 
+        gifts: [], 
+        donations: [], 
+        liveStreamAnalytics: { peakViewers: 0, newFollowers: 0, totalDonations: 0, viewerHistory: []},
+        isConcert: isConcert,
+        featuredSingerId: null,
+    };
     setPosts(prev => [newLivePost, ...prev]);
     setActiveLiveStreamId(newLivePost.id);
     setLiveEarnedM(0);
@@ -767,6 +955,12 @@ function App() {
     }));
     setActiveLiveStreamId(null);
   }, [activeLiveStreamId]);
+  
+  const handleSetFeaturedSinger = useCallback((livePostId: string, userId: string | null) => {
+    setPosts(prevPosts => prevPosts.map(p => 
+        p.id === livePostId ? { ...p, featuredSingerId: userId } : p
+    ));
+  }, []);
 
   useEffect(() => {
     if (!activeLiveStreamId) return;
@@ -783,64 +977,26 @@ function App() {
             const viewerChange = Math.floor(Math.random() * 5) - 2;
             const newViewersCount = Math.max(0, currentViewers + viewerChange);
             
-            let directViewers = newViewersCount;
-            let streamerEarningsThisSecond = 0;
-            const sharerEarningsMap = new Map<string, number>();
-
-            if (livePost.sharerIds) {
-                livePost.sharerIds.forEach(sharerId => {
-                    if (sharerId === currentUser.id) return;
-                    
-                    const followersWatching = Math.min(directViewers, Math.floor(newViewersCount * (Math.random() * 0.05)));
-                    directViewers -= followersWatching;
-
-                    if (followersWatching > 0) {
-                        const earnings = followersWatching;
-                        const sharerCut = Math.round(earnings * 0.4);
-                        const streamerCut = earnings - sharerCut;
-                        
-                        streamerEarningsThisSecond += streamerCut;
-                        sharerEarningsMap.set(sharerId, (sharerEarningsMap.get(sharerId) || 0) + sharerCut);
-                    }
-                });
-            }
-            streamerEarningsThisSecond += directViewers;
+            // Viewer Charging Logic: M1 per viewer per second.
+            const streamerEarningsThisSecond = newViewersCount * 1;
 
             let newFollowersThisTick = 0;
             if (Math.random() < 0.03) {
                 newFollowersThisTick = 1;
                 setCurrentUser(prev => ({...prev, followers: prev.followers + 1}));
             }
-
-            let donationAmountThisTick = 0;
-            let newDonation = null;
-            if (Math.random() < 0.05) {
-                const possibleDonations = [10, 50, 100, 500, 1000];
-                donationAmountThisTick = possibleDonations[Math.floor(Math.random() * possibleDonations.length)];
-                newDonation = { from: 'RandomViewer', amount: donationAmountThisTick };
-                addNotification(`RandomViewer donated M${donationAmountThisTick} to your live stream!`);
-            }
-
-            const streamerTotalMEarnedThisTick = streamerEarningsThisSecond + donationAmountThisTick;
-            const streamerUsdEarnedThisTick = streamerTotalMEarnedThisTick * M_POINTS_TO_USD_RATE;
+            
+            // Note: Random donations are replaced by manual gifting, but the analytics part is kept.
+            const donationAmountThisTick = 0;
+           
+            const streamerUsdFromViewers = streamerEarningsThisSecond * getUsdConversionRate(streamerEarningsThisSecond, false);
             
             setCurrentUser(prev => ({
                 ...prev,
-                usdBalance: prev.usdBalance + streamerUsdEarnedThisTick,
+                usdBalance: prev.usdBalance + streamerUsdFromViewers,
             }));
             
-            setUsers(prevUsers => {
-                if (sharerEarningsMap.size === 0) return prevUsers;
-                return prevUsers.map(user => {
-                    if (sharerEarningsMap.has(user.id)) {
-                        const sharerMEarned = sharerEarningsMap.get(user.id) || 0;
-                        const sharerUsdEarned = sharerMEarned * M_POINTS_TO_USD_RATE;
-                        return { ...user, usdBalance: user.usdBalance + sharerUsdEarned };
-                    }
-                    return user;
-                });
-            });
-
+            const streamerTotalMEarnedThisTick = streamerEarningsThisSecond + donationAmountThisTick;
             setLiveEarnedM(prev => prev + streamerTotalMEarnedThisTick);
 
             return prevPosts.map(p => {
@@ -850,11 +1006,10 @@ function App() {
                         ...p, 
                         watchTime: p.watchTime + newViewersCount, 
                         views: newViewersCount,
-                        donations: newDonation ? [...(p.donations || []), newDonation] : p.donations,
                         liveStreamAnalytics: {
+                            ...currentAnalytics,
                             peakViewers: Math.max(currentAnalytics.peakViewers, newViewersCount),
                             newFollowers: currentAnalytics.newFollowers + newFollowersThisTick,
-                            totalDonations: currentAnalytics.totalDonations + donationAmountThisTick,
                             viewerHistory: [...currentAnalytics.viewerHistory, newViewersCount],
                         }
                     };
@@ -865,7 +1020,7 @@ function App() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [activeLiveStreamId, currentUser.followers, currentUser.id, addNotification]);
+  }, [activeLiveStreamId, currentUser.followers, currentUser.id]);
 
   // Simulate earnings from post interactions
   useEffect(() => {
@@ -876,7 +1031,7 @@ function App() {
 
         const randomPost = currentUserPosts[Math.floor(Math.random() * currentUserPosts.length)];
         const cost = 60; // Simulate a "like"
-        const fundsToAdd = cost * M_POINTS_TO_USD_RATE;
+        const fundsToAdd = cost * getUsdConversionRate(cost);
         
         setCurrentUser(prev => ({
           ...prev,
@@ -922,7 +1077,7 @@ function App() {
                 u.id === message.receiverId ? { ...u, mBalance: u.mBalance + (message.amount || 0) } : u
             ));
         } else {
-            const fundsToAdd = message.cost * M_POINTS_TO_USD_RATE;
+            const fundsToAdd = message.cost * getUsdConversionRate(message.cost);
             setUsers(prevUsers => prevUsers.map(u => 
                 u.id === message.receiverId ? { ...u, usdBalance: u.usdBalance + fundsToAdd } : u
             ));
@@ -1071,7 +1226,7 @@ function App() {
       }
   
       // 1. Transfer M points and update followers
-      const fundsToAdd = offerAmount * M_POINTS_TO_USD_RATE;
+      const fundsToAdd = offerAmount * getUsdConversionRate(offerAmount);
       setCurrentUser(prev => ({ 
         ...prev, 
         usdBalance: prev.usdBalance + fundsToAdd, 
@@ -1312,8 +1467,8 @@ function App() {
     lastName: string;
     email: string;
     dob: { day: number; month: string; year: number };
-    gender: 'Male' | 'Female' | 'Custom';
-    customGender?: string;
+    gender: 'Male' | 'Female';
+    profession: Profession;
   }) => {
     const monthIndex: { [key: string]: number } = {
         'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
@@ -1332,7 +1487,7 @@ function App() {
         data.firstName,
         data.lastName,
         Math.floor(Math.random() * 1000) + 1, // random avatarId
-        data.gender === 'Custom' ? (data.customGender || 'Non-binary') : data.gender,
+        data.gender,
         'Not set',
         'Not set',
         age,
@@ -1341,7 +1496,8 @@ function App() {
         'Single',
         'Online',
         true,
-        'automatic'
+        'automatic',
+        data.profession
     );
     
     const worldPhoneNumber = generateWorldPhoneNumber(users);
@@ -1404,6 +1560,372 @@ function App() {
     setViewingStatusUserId(null);
   }, []);
 
+  const handleCreateServiceOffering = useCallback((details: { title: string; description: string; rate: number; viewOffer: number }) => {
+    if (currentUser.mBalance < details.viewOffer) {
+        alert("Insufficient M Balance to post this offer.");
+        return;
+    }
+    
+    setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - details.viewOffer }));
+
+    const newService: ServiceOffering = {
+        id: `serv_${Date.now()}`,
+        user: currentUser,
+        ...details,
+    };
+
+    setServiceOfferings(prev => [newService, ...prev]);
+    setIsOfferServiceModalOpen(false);
+    addNotification(`Your service "${details.title}" has been listed! M${details.viewOffer} was deducted to fund viewer rewards.`);
+
+}, [currentUser, addNotification]);
+
+const handleViewService = useCallback((service: ServiceOffering) => {
+    // The current user gets paid for viewing the application
+    setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance + service.viewOffer }));
+    
+    // In a real app, you'd need to track who has already claimed the reward to prevent abuse.
+    addNotification(`You earned M${service.viewOffer} for viewing ${service.user.firstName}'s service offer!`);
+    
+    setViewingService(service);
+}, [addNotification]);
+
+// --- Shopping Mall Logic ---
+
+const handleProductInteraction = useCallback((productId: string, cost: number): boolean => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return false;
+
+    if (currentUser.mBalance < cost) {
+      alert("Insufficient M Balance for this action.");
+      return false;
+    }
+
+    const usdToSeller = cost * SHOPPING_MALL_M_POINTS_TO_USD_RATE;
+
+    if (currentUser.id === product.seller.id) {
+        // Self-interaction: Convert M to USD
+        setCurrentUser(prev => ({
+            ...prev,
+            mBalance: prev.mBalance - cost,
+            usdBalance: prev.usdBalance + usdToSeller
+        }));
+    } else {
+        // Interaction with another user's product
+        // Deduct from interactor
+        setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - cost }));
+        // Add to seller
+        setUsers(prev => prev.map(user => 
+            user.id === product.seller.id ? { ...user, usdBalance: user.usdBalance + usdToSeller } : user
+        ));
+    }
+    
+    // Update product funds generated
+    setProducts(prev => prev.map(p =>
+        p.id === productId ? { ...p, fundsGenerated: p.fundsGenerated + usdToSeller } : p
+    ));
+
+    return true;
+}, [currentUser, products, users]);
+
+
+const handleBuyProduct = useCallback((product: Product) => {
+    if (product.seller.id === currentUser.id) {
+        alert("You cannot buy your own product.");
+        return;
+    }
+    if (currentUser.mBalance < product.priceM) {
+        alert("Insufficient M balance to purchase this item.");
+        return;
+    }
+    if (product.stock <= 0) {
+        alert("This item is out of stock.");
+        return;
+    }
+
+    if (window.confirm(`Are you sure you want to buy "${product.name}" for M${product.priceM.toLocaleString()}?`)) {
+        const usdToSeller = product.priceM * SHOPPING_MALL_M_POINTS_TO_USD_RATE;
+
+        // 1. Deduct M from buyer
+        setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - product.priceM }));
+
+        // 2. Add USD to seller
+        setUsers(prev => prev.map(user => 
+            user.id === product.seller.id ? { ...user, usdBalance: user.usdBalance + usdToSeller } : user
+        ));
+        
+        // 3. Update product stock
+        setProducts(prev => prev.map(p =>
+            p.id === product.id ? { ...p, stock: p.stock - 1 } : p
+        ));
+        
+        addNotification(`You purchased "${product.name}"!`);
+        alert("Purchase successful!");
+    }
+}, [currentUser.id, currentUser.mBalance, addNotification]);
+
+const handleAddProduct = useCallback((newProductData: Omit<Product, 'id' | 'seller' | 'likes' | 'shares' | 'dms' | 'comments' | 'reports' | 'views' | 'watchTime' | 'fundsGenerated'>) => {
+    const newProduct: Product = {
+        ...newProductData,
+        id: `prod_${Date.now()}`,
+        seller: currentUser,
+        likes: 0,
+        shares: 0,
+        dms: 0,
+        comments: [],
+        reports: 0,
+        views: 0,
+        watchTime: 0,
+        fundsGenerated: 0,
+    };
+    setProducts(prev => [newProduct, ...prev]);
+    setCurrentUser(prev => ({...prev, products: [...(prev.products || []), newProduct]}));
+    setIsAddProductModalOpen(false);
+    addNotification(`Your product "${newProduct.name}" has been listed in the Shopping Mall!`);
+}, [currentUser, addNotification]);
+
+const handleLikeProduct = useCallback((productId: string) => {
+    const cost = 60;
+    if (handleProductInteraction(productId, cost)) {
+        setProducts(prev => prev.map(p => p.id === productId ? { ...p, likes: p.likes + 1 } : p));
+    }
+}, [handleProductInteraction]);
+
+const handleShareProduct = useCallback((productId: string) => {
+    const cost = 60;
+    if (handleProductInteraction(productId, cost)) {
+        setProducts(prev => prev.map(p => p.id === productId ? { ...p, shares: p.shares + 1 } : p));
+    }
+}, [handleProductInteraction]);
+
+const handleSendProductDm = useCallback((recipientId: string, productId: string, message: string, cost: number) => {
+    if (!handleProductInteraction(productId, cost)) {
+        return false;
+    }
+
+    setProducts(prev => prev.map(p => p.id === productId ? { ...p, dms: p.dms + 1 } : p));
+
+    const product = products.find(p => p.id === productId);
+    const chatMessage: ChatMessage = {
+        id: `chat_prod_${Date.now()}`,
+        senderId: currentUser.id,
+        receiverId: recipientId,
+        type: ChatMessageType.TEXT,
+        content: `Inquiry about product "${product?.name}":\n\n${message}`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        cost: 0, // Prevent double-charge in messenger system
+    };
+    handleSendMessage(chatMessage);
+    return true;
+}, [handleProductInteraction, products, currentUser.id, handleSendMessage]);
+
+const handleReportProduct = useCallback((productId: string) => {
+    setProducts(prev => prev.map(p => {
+        if (p.id === productId) {
+            const newReports = p.reports + 1;
+            if (newReports >= 10) { // Example threshold
+                addNotification(`Product "${p.name}" has been automatically removed due to multiple reports.`);
+                return null; // Mark for removal
+            }
+            return { ...p, reports: newReports };
+        }
+        return p;
+    }).filter((p): p is Product => p !== null));
+    alert('Product reported. Thank you for your feedback.');
+}, [addNotification]);
+
+const handleAddProductComment = useCallback((productId: string, commentText: string) => {
+    const cost = 60;
+    if (!handleProductInteraction(productId, cost)) {
+        return;
+    }
+    const newComment: Comment = {
+        id: `c${Date.now()}`,
+        author: currentUser,
+        type: CommentType.TEXT,
+        content: commentText,
+        likes: 0,
+        replies: [],
+        reports: 0,
+        gifts: [],
+    };
+    setProducts(prev => prev.map(p => p.id === productId ? { ...p, comments: [newComment, ...p.comments] } : p));
+}, [currentUser, handleProductInteraction]);
+
+const handleProductCommentInteraction = useCallback((productId: string, commentId: string, interactionType: 'like' | 'reply', replyText?: string) => {
+    const cost = 60; // Same cost for like or reply
+    if (!handleProductInteraction(productId, cost)) {
+        return;
+    }
+    
+    // Now find and update the comment
+    const findAndUpdateComment = (comments: Comment[]): Comment[] => {
+        return comments.map(c => {
+            if (c.id === commentId) {
+                if (interactionType === 'like') {
+                    return { ...c, likes: c.likes + 1 };
+                }
+                if (interactionType === 'reply' && replyText) {
+                    const newReply: Comment = {
+                        id: `c_reply_${Date.now()}`,
+                        author: currentUser,
+                        type: CommentType.TEXT,
+                        content: replyText,
+                        likes: 0,
+                        replies: [],
+                        reports: 0,
+                        gifts: [],
+                    };
+                    return { ...c, replies: [newReply, ...c.replies] };
+                }
+                return c;
+            }
+            if (c.replies && c.replies.length > 0) {
+                return { ...c, replies: findAndUpdateComment(c.replies) };
+            }
+            return c;
+        });
+    };
+    
+    setProducts(prevProducts => prevProducts.map(p => 
+        p.id === productId ? { ...p, comments: findAndUpdateComment(p.comments) } : p
+    ));
+
+}, [handleProductInteraction, currentUser]);
+
+const handleProductVideoWatch = useCallback((sellerId: string, watchTime: number, productId: string) => {
+    const SECONDS_FOR_HALF_DOLLAR = 27.7 * 3600;
+    const fundsToAdd = (watchTime / SECONDS_FOR_HALF_DOLLAR) * 0.50;
+
+    setProducts(prevProducts => prevProducts.map(p => {
+        if (p.id === productId) {
+            return {
+                ...p,
+                watchTime: p.watchTime + watchTime,
+                fundsGenerated: p.fundsGenerated + fundsToAdd,
+                views: p.views + (watchTime > 0 ? 1 : 0),
+            };
+        }
+        return p;
+    }));
+
+    const sellerUpdate = (user: User) => ({
+        ...user, 
+        totalWatchTime: user.totalWatchTime + watchTime, 
+        usdBalance: user.usdBalance + fundsToAdd, 
+        totalViews: user.totalViews + (watchTime > 0 ? 1 : 0)
+    });
+
+    if (sellerId === currentUser.id) {
+        setCurrentUser(prev => sellerUpdate(prev));
+    } else {
+         setUsers(prevUsers => prevUsers.map(user => 
+            user.id === sellerId ? sellerUpdate(user) : user
+        ));
+    }
+}, [currentUser.id]);
+
+
+// Gifting Logic
+const handleOpenGiftModal = useCallback((target: { type: 'post' | 'comment' | 'live'; postId: string; commentId?: string; recipientName: string; }) => {
+    setGiftModalState({ isOpen: true, target });
+}, []);
+
+const handleSendGift = useCallback((amount: number) => {
+    if (!giftModalState.target) return;
+    
+    if (currentUser.mBalance < amount) {
+        alert("Insufficient M Balance for this gift.");
+        return;
+    }
+
+    setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - amount }));
+
+    const { type, postId, commentId, recipientName } = giftModalState.target;
+    const usdToAdd = getUsdConversionRate(amount, true);
+
+    if (type === 'comment' && commentId) {
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+        
+        let commentAuthorId: string | undefined;
+        const findAndUpdateComment = (comments: Comment[]): Comment[] => {
+            return comments.map(c => {
+                if (c.id === commentId) {
+                    commentAuthorId = c.author.id;
+                    return { ...c, gifts: [...(c.gifts || []), { fromUserId: currentUser.id, amount }]};
+                }
+                if (c.replies) {
+                    return { ...c, replies: findAndUpdateComment(c.replies) };
+                }
+                return c;
+            });
+        };
+        const updatedComments = findAndUpdateComment(post.comments);
+        setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments: updatedComments } : p));
+        
+        // 70/20 split
+        if (commentAuthorId) {
+            const commentAuthorCut = usdToAdd * 0.7;
+            const postAuthorCut = usdToAdd * 0.2;
+            setUsers(prev => prev.map(u => {
+                if (u.id === commentAuthorId) return { ...u, usdBalance: u.usdBalance + commentAuthorCut };
+                if (u.id === post.author.id) return { ...u, usdBalance: u.usdBalance + postAuthorCut };
+                return u;
+            }));
+            addNotification(`You gifted M${amount} to ${recipientName}'s comment!`);
+        }
+    } else { // Post or Live Stream Gift
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+        
+        setUsers(prev => prev.map(u => u.id === post.author.id ? { ...u, usdBalance: u.usdBalance + usdToAdd } : u));
+        
+        if (type === 'live') {
+            setPosts(prev => prev.map(p => p.id === postId ? { ...p, donations: [...(p.donations || []), { from: currentUser.firstName, amount }], liveStreamAnalytics: { ...p.liveStreamAnalytics!, totalDonations: (p.liveStreamAnalytics?.totalDonations || 0) + amount } } : p));
+            addNotification(`You gifted M${amount} to ${recipientName}'s live stream!`);
+        } else { // Post
+            setPosts(prev => prev.map(p => p.id === postId ? { ...p, gifts: [...(p.gifts || []), { fromUserId: currentUser.id, amount }] } : p));
+            addNotification(`You gifted M${amount} to ${recipientName}'s post!`);
+        }
+    }
+
+    setGiftModalState({ isOpen: false, target: null });
+}, [giftModalState, currentUser, posts, addNotification]);
+
+// Live Stream Logic
+const handleSendLiveComment = useCallback((livePostId: string, commentText: string) => {
+    const cost = 60; // Standard interaction cost
+    if (currentUser.mBalance < cost) {
+        alert("Insufficient M Balance to comment.");
+        return;
+    }
+    
+    setCurrentUser(prev => ({ ...prev, mBalance: prev.mBalance - cost }));
+    
+    const post = posts.find(p => p.id === livePostId);
+    if (!post) return;
+
+    // Streamer gets the earnings
+    const usdToAdd = getUsdConversionRate(cost);
+    setUsers(prev => prev.map(u => u.id === post.author.id ? { ...u, usdBalance: u.usdBalance + usdToAdd } : u));
+    
+    const newComment: Comment = {
+        id: `c_live_${Date.now()}`,
+        author: currentUser,
+        type: CommentType.TEXT,
+        content: commentText,
+        likes: 0,
+        replies: [],
+        reports: 0,
+        gifts: [],
+    };
+    
+    setPosts(prev => prev.map(p => p.id === livePostId ? { ...p, comments: [...p.comments, newComment] } : p));
+}, [currentUser, posts]);
+
+
+
   // Filter out content from blocked users before rendering
   const blockedUserIds = currentUser.blockedUserIds || [];
   const visiblePosts = posts.filter(p => !blockedUserIds.includes(p.author.id));
@@ -1412,6 +1934,9 @@ function App() {
   const visibleNegotiations = negotiations.filter(n => n.toUser.id === currentUser.id && !blockedUserIds.includes(n.fromUser.id));
   const visibleFollowRequests = followRequests.filter(r => r.toUser.id === currentUser.id && !blockedUserIds.includes(r.fromUser.id));
   const visibleUsersForSearch = users.filter(u => u.id !== currentUser.id && !blockedUserIds.includes(u.id));
+  const visibleServiceOfferings = serviceOfferings.filter(s => !blockedUserIds.includes(s.user.id));
+  const visibleProducts = products.filter(p => !blockedUserIds.includes(p.seller.id));
+
   const followingUsers = useMemo(() => 
       Array.from(followingIds)
           .map(id => users.find(u => u.id === id))
@@ -1448,6 +1973,7 @@ function App() {
         onNavigate={setCurrentView}
         onLogout={handleLogout}
         onPhoneClick={() => setIsPhoneModalOpen(true)}
+        onEmploymentClick={() => setIsEmploymentModalOpen(true)}
         notifications={notifications}
         onMarkAllAsRead={handleMarkAllAsRead}
       />
@@ -1458,6 +1984,9 @@ function App() {
               {/* Left Sidebar: Trending */}
               <div className="order-1 lg:order-1 hidden lg:block lg:w-80">
                 <TrendingFeeds posts={trendingPosts.filter(p => !blockedUserIds.includes(p.author.id))} onPostClick={handleTrendingPostClick} />
+                <div className="mt-8">
+                    <AvailableServices services={visibleServiceOfferings} onViewService={handleViewService} />
+                </div>
               </div>
               
               {/* Center: Feed. The main content area */}
@@ -1484,6 +2013,7 @@ function App() {
                   onBlockUser={handleBlockUser}
                   followingUsersWithStatuses={followingUsersWithStatuses}
                   onViewStatus={handleViewStatus}
+                  onOpenGiftModal={handleOpenGiftModal}
                 />
               </div>
 
@@ -1517,6 +2047,22 @@ function App() {
                 onOpenStartGroupCall={() => setIsStartGroupCallModalOpen(true)}
             />
         )}
+        {currentView === 'shoppingmall' && (
+            <ShoppingMall
+                products={visibleProducts}
+                currentUser={currentUser}
+                onBuyProduct={handleBuyProduct}
+                onAddProductClick={() => setIsAddProductModalOpen(true)}
+                onLikeProduct={handleLikeProduct}
+                onShareProduct={handleShareProduct}
+                onSendProductDm={handleSendProductDm}
+                onReportProduct={handleReportProduct}
+                onReportSeller={handleReportUser}
+                onAddComment={handleAddProductComment}
+                onProductVideoWatch={handleProductVideoWatch}
+                onCommentInteraction={handleProductCommentInteraction}
+            />
+        )}
       </div>
       <WalletModal 
         isOpen={isWalletOpen} 
@@ -1529,6 +2075,11 @@ function App() {
         onEnd={handleEndLive}
         livePost={posts.find(p => p.id === activeLiveStreamId) || null}
         earnedM={liveEarnedM}
+        onSendComment={handleSendLiveComment}
+        onOpenGiftModal={handleOpenGiftModal}
+        currentUser={currentUser}
+        viewers={mockUsers.slice(0, 10)}
+        onSetFeaturedSinger={handleSetFeaturedSinger}
       />
       <NegotiationModal
           isOpen={negotiationModalState.isOpen}
@@ -1593,6 +2144,40 @@ function App() {
             onNavigate={handleViewStatus}
         />
       )}
+      <OfferServiceModal
+        isOpen={isOfferServiceModalOpen}
+        onClose={() => setIsOfferServiceModalOpen(false)}
+        currentUser={currentUser}
+        onCreate={handleCreateServiceOffering}
+      />
+      <ServiceViewerModal
+        isOpen={!!viewingService}
+        onClose={() => setViewingService(null)}
+        service={viewingService}
+      />
+      <EmploymentModal
+        isOpen={isEmploymentModalOpen}
+        onClose={() => setIsEmploymentModalOpen(false)}
+        currentUser={currentUser}
+        allUsers={users}
+        onInitiateCall={handleInitiatePhoneCall}
+        onOfferService={() => {
+            setIsEmploymentModalOpen(false);
+            setIsOfferServiceModalOpen(true);
+        }}
+      />
+       <AddProductModal
+        isOpen={isAddProductModalOpen}
+        onClose={() => setIsAddProductModalOpen(false)}
+        onAddProduct={handleAddProduct}
+      />
+      <GiftModal
+        isOpen={giftModalState.isOpen}
+        onClose={() => setGiftModalState({ isOpen: false, target: null })}
+        recipientName={giftModalState.target?.recipientName || ''}
+        currentUser={currentUser}
+        onSend={handleSendGift}
+      />
       {currentView !== 'messenger' && <ThemeSwitcher themes={themes} currentTheme={theme} setTheme={setTheme} />}
     </div>
   );

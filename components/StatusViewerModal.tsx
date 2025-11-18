@@ -64,7 +64,7 @@ const StatusViewerModal: React.FC<StatusViewerModalProps> = ({ allUsers, current
       timeoutRef.current = window.setTimeout(goToNextStatus, 5000);
     } else if (videoRef.current) {
         videoRef.current.currentTime = 0;
-        videoRef.current.play().catch(e => console.error("Video play failed", e));
+        videoRef.current.play().catch(e => console.error("Video play failed", e instanceof Error ? e.message : e));
     }
     
     return () => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User } from '../types';
-import { CreditCardIcon, PayPalIcon, CoinbaseIcon, BankIcon, CashAppIcon, ZelleIcon, PaystackIcon, BitcoinIcon, EthereumIcon } from './icons';
+import { FlutterwaveIcon } from './icons';
 
 interface WalletModalProps {
   isOpen: boolean;
@@ -107,30 +107,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose, currentUser,
             <input type="text" placeholder="Last Name on Account" value={depositAccountLastName} onChange={(e) => setDepositAccountLastName(e.target.value)} className={nameInputStyles} />
           </div>
 
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <button onClick={() => handleDeposit('Credit Card')} className={thirdPartyButtonStyles}>
-              <CreditCardIcon /> <span>Card</span>
-            </button>
-            <button onClick={() => handleDeposit('PayPal')} className={thirdPartyButtonStyles}>
-              <PayPalIcon /> <span>PayPal</span>
-            </button>
-            <button onClick={() => handleDeposit('Bitcoin')} className={thirdPartyButtonStyles}>
-              <BitcoinIcon /> <span>Bitcoin</span>
-            </button>
-            <button onClick={() => handleDeposit('Ethereum')} className={thirdPartyButtonStyles}>
-              <EthereumIcon /> <span>Ethereum</span>
-            </button>
-            <button onClick={() => handleDeposit('Coinbase')} className={thirdPartyButtonStyles}>
-              <CoinbaseIcon /> <span>Coinbase</span>
-            </button>
-            <button onClick={() => handleDeposit('Cash App')} className={thirdPartyButtonStyles}>
-              <CashAppIcon /> <span>Cash App</span>
-            </button>
-            <button onClick={() => handleDeposit('Zelle')} className={thirdPartyButtonStyles}>
-              <ZelleIcon /> <span>Zelle</span>
-            </button>
-            <button onClick={() => handleDeposit('Paystack')} className={thirdPartyButtonStyles}>
-              <PaystackIcon /> <span>Paystack</span>
+          <div className="mt-4">
+            <button onClick={() => handleDeposit('Flutterwave')} className={thirdPartyButtonStyles}>
+              <FlutterwaveIcon /> <span>Pay with Flutterwave</span>
             </button>
           </div>
         </div>
@@ -160,62 +139,13 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose, currentUser,
             <input type="text" placeholder="First Name on Account" value={withdrawAccountFirstName} onChange={(e) => setWithdrawAccountFirstName(e.target.value)} className={nameInputStyles} />
             <input type="text" placeholder="Last Name on Account" value={withdrawAccountLastName} onChange={(e) => setWithdrawAccountLastName(e.target.value)} className={nameInputStyles} />
           </div>
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="mt-4">
              <button 
-                onClick={() => handleWithdraw('PayPal')}
+                onClick={() => handleWithdraw('Flutterwave')}
                 disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
                 className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
             >
-              <PayPalIcon /> <span>PayPal</span>
-            </button>
-             <button 
-                onClick={() => handleWithdraw('US Bank Account')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-              <BankIcon /> <span>US Bank</span>
-            </button>
-            <button
-                onClick={() => handleWithdraw('Bitcoin')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-                <BitcoinIcon /> <span>Bitcoin</span>
-            </button>
-            <button
-                onClick={() => handleWithdraw('Ethereum')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-                <EthereumIcon /> <span>Ethereum</span>
-            </button>
-            <button 
-                onClick={() => handleWithdraw('Cash App')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-              <CashAppIcon /> <span>Cash App</span>
-            </button>
-            <button 
-                onClick={() => handleWithdraw('Zelle')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-              <ZelleIcon /> <span>Zelle</span>
-            </button>
-            <button 
-                onClick={() => handleWithdraw('Paystack')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-              <PaystackIcon /> <span>Paystack</span>
-            </button>
-            <button 
-                onClick={() => handleWithdraw('Local Bank Account')}
-                disabled={usdBalance < minWithdrawal || parseFloat(withdrawAmount) > usdBalance}
-                className={`${thirdPartyButtonStyles} disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-400`}
-            >
-              <BankIcon /> <span>Local Bank</span>
+              <FlutterwaveIcon /> <span>Withdraw with Flutterwave</span>
             </button>
           </div>
         </div>

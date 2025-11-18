@@ -1,4 +1,5 @@
 
+
 import { GoogleGenAI, Type } from "@google/genai";
 import { type ChapterContent } from '../types';
 
@@ -58,7 +59,7 @@ The user's symptom is: "${symptom}"`;
         throw new Error("Invalid JSON structure received from API.");
     }
   } catch (error) {
-    console.error("Error generating chapter:", error);
+    console.error("Error generating chapter:", error instanceof Error ? error.message : error);
     throw new Error("Failed to generate chapter. The AI model may be temporarily unavailable.");
   }
 }

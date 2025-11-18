@@ -113,7 +113,6 @@ const SearchPage: React.FC<SearchPageProps> = ({ allUsers, onReportUser, onBlock
                 <option value="">All</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
-                <option value="Non-binary">Non-binary</option>
               </select>
             </div>
             

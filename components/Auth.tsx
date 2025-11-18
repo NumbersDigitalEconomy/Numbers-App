@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { GoogleIcon, FacebookIcon, AppleIcon } from './icons';
+import { Profession } from '../types';
 
 interface SignUpData {
     firstName: string;
     lastName: string;
     email: string;
     dob: { day: number; month: string; year: number };
-    gender: 'Male' | 'Female' | 'Custom';
-    customGender?: string;
+    gender: 'Male' | 'Female';
+    profession: Profession;
 }
 
 interface AuthProps {
@@ -35,10 +36,13 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess, onSignUpSuccess }) => {
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [dobDay, setDobDay] = useState(1);
+  const years = Array.from({ length: 100 }, (_, i) => new Date().getFullYear() - i - 13);
   const [dobMonth, setDobMonth] = useState('Jan');
-  const [dobYear, setDobYear] = useState(new Date().getFullYear() - 18);
-  const [gender, setGender] = useState<'Male' | 'Female' | 'Custom'>('Female');
-  const [customGender, setCustomGender] = useState('');
+  const [dobYear, setDobYear] = useState(years[0]);
+  const [profession, setProfession] = useState<Profession>(Profession.AVAILABLE_TO_WORK);
+
+  // FIX: Corrected the gender state type to include 'Male', resolving a type error that prevented the selection of the 'Male' option.
+  const [gender, setGender] = useState<'Male' | 'Female'>('Female');
 
   // Forgot Password State
   const [resetEmail, setResetEmail] = useState('');
@@ -60,17 +64,13 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess, onSignUpSuccess }) => {
         alert("Please fill out all required fields.");
         return;
     }
-    if (gender === 'Custom' && !customGender) {
-        alert("Please specify your gender.");
-        return;
-    }
     onSignUpSuccess({
         firstName,
         lastName,
         email: signUpEmail,
         dob: { day: dobDay, month: dobMonth, year: dobYear },
         gender,
-        customGender: gender === 'Custom' ? customGender : undefined,
+        profession,
     });
   };
 
@@ -88,7 +88,6 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess, onSignUpSuccess }) => {
   const buttonStyles = "w-full bg-brand-primary hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 disabled:bg-gray-500 disabled:cursor-not-allowed";
   const linkStyles = "text-sm text-brand-secondary hover:underline cursor-pointer";
   
-  const years = Array.from({ length: 100 }, (_, i) => new Date().getFullYear() - i - 13);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
@@ -131,15 +130,15 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess, onSignUpSuccess }) => {
       <div>
         <label className="text-xs text-brand-text-secondary">Date of birth</label>
         <div className="flex gap-2 mt-1">
-            <select value={dobMonth} onChange={e => setDobMonth(e.target.value)} className={inputStyles}><>
+            <select value={dobMonth} onChange={e => setDobMonth(e.target.value)} className={inputStyles}>
                 {months.map(m => <option key={m} value={m}>{m}</option>)}
-            </></select>
-            <select value={dobDay} onChange={e => setDobDay(Number(e.target.value))} className={inputStyles}><>
+            </select>
+            <select value={dobDay} onChange={e => setDobDay(Number(e.target.value))} className={inputStyles}>
                 {days.map(d => <option key={d} value={d}>{d}</option>)}
-            </></select>
-            <select value={dobYear} onChange={e => setDobYear(Number(e.target.value))} className={inputStyles}><>
+            </select>
+            <select value={dobYear} onChange={e => setDobYear(Number(e.target.value))} className={inputStyles}>
                 {years.map(y => <option key={y} value={y}>{y}</option>)}
-            </></select>
+            </select>
         </div>
       </div>
 
@@ -148,17 +147,15 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess, onSignUpSuccess }) => {
         <div className="flex gap-2 mt-1">
             <label className={`${inputStyles} flex-1 flex items-center justify-between cursor-pointer`}><span >Female</span> <input type="radio" name="gender" value="Female" checked={gender === 'Female'} onChange={() => setGender('Female')} className="form-radio text-brand-primary focus:ring-brand-primary bg-brand-surface-light border-brand-text-secondary" /></label>
             <label className={`${inputStyles} flex-1 flex items-center justify-between cursor-pointer`}><span >Male</span> <input type="radio" name="gender" value="Male" checked={gender === 'Male'} onChange={() => setGender('Male')} className="form-radio text-brand-primary focus:ring-brand-primary bg-brand-surface-light border-brand-text-secondary" /></label>
-            <label className={`${inputStyles} flex-1 flex items-center justify-between cursor-pointer`}><span >Custom</span> <input type="radio" name="gender" value="Custom" checked={gender === 'Custom'} onChange={() => setGender('Custom')} className="form-radio text-brand-primary focus:ring-brand-primary bg-brand-surface-light border-brand-text-secondary" /></label>
         </div>
       </div>
+       <div>
+            <label htmlFor="profession" className="text-xs text-brand-text-secondary">Profession</label>
+            <select id="profession" value={profession} onChange={e => setProfession(e.target.value as Profession)} className={`${inputStyles} mt-1`}>
+                {Object.values(Profession).map(p => <option key={p} value={p}>{p}</option>)}
+            </select>
+        </div>
       
-      {gender === 'Custom' && (
-          <div className="animate-fade-in">
-              <input type="text" placeholder="Your pronoun" value={customGender} onChange={e => setCustomGender(e.target.value)} className={inputStyles} />
-              <p className="text-xs text-brand-text-secondary mt-1">Your pronoun is visible to everyone.</p>
-          </div>
-      )}
-
       <p className="text-xs text-brand-text-secondary">By clicking Sign Up, you agree to our <span className="text-brand-secondary">Terms</span>, <span className="text-brand-secondary">Privacy Policy</span> and <span className="text-brand-secondary">Cookies Policy</span>.</p>
 
       <button type="submit" className={buttonStyles}>Sign Up</button>

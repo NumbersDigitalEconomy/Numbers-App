@@ -18,6 +18,49 @@ export enum StatusType {
   VIDEO = 'VIDEO',
 }
 
+export enum EmergencyServiceType {
+  POLICE = 'Police',
+  DOCTOR = 'Doctor',
+  NURSE = 'Nurse',
+  FIREFIGHTER = 'Firefighter',
+  AMBULANCE = 'Ambulance',
+  LAWYER = 'Lawyer',
+  CIVIL_DEFENSE = 'Civil Defense',
+}
+
+export enum ProductCategory {
+    ELECTRONICS = 'Electronics',
+    FASHION = 'Fashion',
+    HOME_GOODS = 'Home & Garden',
+    BOOKS = 'Books & Media',
+    TOYS_GAMES = 'Toys & Games',
+    HEALTH_BEAUTY = 'Health & Beauty',
+    AUTOMOTIVE = 'Automotive',
+    OTHER = 'Other',
+}
+
+export enum Profession {
+    DOCTOR = 'Doctor',
+    NURSE = 'Nurse',
+    POLICE = 'Police',
+    SOLDIER = 'Soldier',
+    FIREFIGHTER = 'Firefighter',
+    MECHANIC = 'Mechanic',
+    LAWYER = 'Lawyer',
+    RELIGIOUS_MINISTER = 'Religious Minister',
+    TAXI_UBER = 'Taxi/Uber Driver',
+    HAIR_DRESSER = 'Hair Dresser',
+    BARBER = 'Barber',
+    TEACHER = 'Teacher',
+    THERAPIST = 'Therapist',
+    POS_SERVICE = 'POS Service',
+    DELIVERY_SERVICE = 'Delivery Service',
+    GARBAGE_COLLECTOR = 'Garbage Collector',
+    SUPERMARKET_KEEPER = 'Supermarket Store Keeper',
+    AVAILABLE_TO_WORK = 'Available to Work',
+}
+
+
 export interface Status {
   id: string;
   type: StatusType;
@@ -41,6 +84,30 @@ export interface Theme {
   colors: ThemeColors;
 }
 
+export interface EmergencyContact {
+  serviceType: EmergencyServiceType;
+  stationName: string; // e.g., "City General Hospital", "14th Precinct"
+}
+
+export interface Product {
+    id: string;
+    seller: User;
+    name: string;
+    description: string;
+    priceM: number;
+    category: ProductCategory;
+    mediaUrl: string;
+    stock: number;
+    likes: number;
+    shares: number;
+    dms: number;
+    comments: Comment[];
+    reports: number;
+    views: number;
+    watchTime: number;
+    fundsGenerated: number;
+}
+
 export interface User {
   id: string;
   firstName: string;
@@ -61,7 +128,7 @@ export interface User {
     gained: number;
     reward: number; // M per follow
   };
-  gender: string;
+  gender: 'Male' | 'Female';
   age: number;
   country: string;
   address: {
@@ -86,6 +153,10 @@ export interface User {
   followerApprovalMode: 'manual' | 'automatic';
   statuses?: Status[];
   blockedUserIds?: string[];
+  emergencyContactInfo?: EmergencyContact;
+  coordinates?: { lat: number; lng: number };
+  products?: Product[];
+  profession?: Profession;
 }
 
 export interface Comment {
@@ -96,6 +167,7 @@ export interface Comment {
   likes: number;
   replies: Comment[];
   reports: number;
+  gifts?: { fromUserId: string, amount: number }[];
 }
 
 export interface LiveStreamAnalytics {
@@ -124,6 +196,9 @@ export interface Post {
   reports: number;
   donations?: { from: string, amount: number }[];
   liveStreamAnalytics?: LiveStreamAnalytics;
+  gifts?: { fromUserId: string, amount: number }[];
+  isConcert?: boolean;
+  featuredSingerId?: string | null;
 }
 
 export enum ChatMessageType {
@@ -208,4 +283,13 @@ export interface Chapter {
   symptom: string;
   title: string;
   content: string;
+}
+
+export interface ServiceOffering {
+  id: string;
+  user: User;
+  title: string;
+  description: string;
+  rate: number; // M-points per project/hour
+  viewOffer: number; // M-points paid to anyone who views the application
 }

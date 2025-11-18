@@ -30,11 +30,16 @@ const AboutApp: React.FC = () => {
                     <div>
                         <h4 className="font-bold text-brand-text-primary mb-1">The 'N' Economy: M-Points & USD</h4>
                         <ul className="list-disc list-inside space-y-2">
-                             <li>
-                                <strong>M-Points:</strong> This is the platform's currency used for all activities like liking, commenting, sharing, calling, and uploading content. You can deposit USD to get M-points in your Wallet.
+                            <li>
+                                <strong>M-Points:</strong> This is the platform's currency for all activities. You can deposit USD to get M-points in your Wallet.
                             </li>
-                             <li>
-                                <strong>USD Earnings:</strong> All M-points spent by other users on your content (through interactions, DMs, etc.) are <span className="font-semibold text-green-400">instantly converted to USD</span> for you. You also earn USD directly from video watch time.
+                            <li>
+                                <strong>USD Earnings:</strong> M-points you earn are instantly converted to USD. The conversion rate is tiered to reward larger earnings!
+                                <ul className="list-['-_'] list-inside ml-4 mt-1 space-y-1">
+                                    <li><strong>Standard Rate:</strong> Transactions below M200,000 convert at a rate of <span className="font-semibold text-brand-secondary">M100,000 to $0.50 USD</span>.</li>
+                                    <li><strong>Premium Rate:</strong> For transactions of M200,000 or more, you get a better rate of <span className="font-semibold text-brand-primary">M100,000 to $0.60 USD</span>!</li>
+                                    <li><strong>Gifts/Donations:</strong> M-points received as gifts are always converted at the standard rate, regardless of the amount.</li>
+                                </ul>
                             </li>
                             <li>
                                 <strong>Convert USD to M:</strong> You can manually convert your earned USD back into M-points at any time in your Wallet, giving you more to spend on platform activities.

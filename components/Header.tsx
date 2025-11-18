@@ -1,21 +1,21 @@
 
-
 import React from 'react';
 import { User, Notification } from '../types';
-import { WalletIcon, SearchIcon, LogoutIcon, PhoneIcon, MessengerIcon } from './icons';
+import { WalletIcon, SearchIcon, LogoutIcon, PhoneIcon, MessengerIcon, BriefcaseIcon, StoreIcon } from './icons';
 import NotificationBell from './NotificationBell';
 
 interface HeaderProps {
   currentUser: User;
   onWalletClick: () => void;
-  onNavigate: (view: 'feed' | 'search' | 'messenger') => void;
+  onNavigate: (view: 'feed' | 'search' | 'messenger' | 'shoppingmall') => void;
   onLogout: () => void;
   onPhoneClick: () => void;
+  onEmploymentClick: () => void;
   notifications: Notification[];
   onMarkAllAsRead: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ currentUser, onWalletClick, onNavigate, onLogout, onPhoneClick, notifications, onMarkAllAsRead }) => {
+const Header: React.FC<HeaderProps> = ({ currentUser, onWalletClick, onNavigate, onLogout, onPhoneClick, onEmploymentClick, notifications, onMarkAllAsRead }) => {
   return (
     <header className="bg-brand-surface sticky top-0 z-50 shadow-md py-3 px-4 sm:px-6 lg:px-8">
       <div className="container mx-auto flex justify-between items-center">
@@ -34,12 +34,27 @@ const Header: React.FC<HeaderProps> = ({ currentUser, onWalletClick, onNavigate,
             <p className="text-sm text-brand-text-secondary">USD Balance</p>
             <p className="font-semibold text-lg text-green-400">${currentUser.usdBalance.toFixed(2)}</p>
           </div>
+           <button 
+            onClick={onEmploymentClick}
+            className="flex items-center space-x-2 bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-2 px-4 rounded-lg transition duration-300"
+            aria-label="Employment Services"
+          >
+            <BriefcaseIcon />
+            <span>Employment</span>
+          </button>
           <button 
             onClick={() => onNavigate('search')}
             className="flex items-center space-x-2 bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-2 px-4 rounded-lg transition duration-300"
             aria-label="Search users"
           >
             <SearchIcon />
+          </button>
+           <button 
+            onClick={() => onNavigate('shoppingmall')}
+            className="flex items-center space-x-2 bg-brand-surface-light hover:bg-brand-surface-light/80 text-white font-bold py-2 px-4 rounded-lg transition duration-300"
+            aria-label="Open Shopping Mall"
+          >
+            <StoreIcon />
           </button>
            <button 
             onClick={() => onNavigate('messenger')}

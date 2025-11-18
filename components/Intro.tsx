@@ -31,7 +31,7 @@ const Intro: React.FC<IntroProps> = ({ onFinish }) => {
         if (error.name === 'NotAllowedError') {
           setInteractionNeeded(true);
         } else if (error.name !== 'AbortError') {
-          console.error("Video autoplay failed:", e);
+          console.error("Video autoplay failed:", e instanceof Error ? e.message : e);
         }
       }
 
@@ -45,7 +45,7 @@ const Intro: React.FC<IntroProps> = ({ onFinish }) => {
           setInteractionNeeded(true);
         } else if (error.name !== 'AbortError') {
           // Log other unexpected errors
-          console.error("Audio autoplay failed:", e);
+          console.error("Audio autoplay failed:", e instanceof Error ? e.message : e);
         }
       }
     };
@@ -76,14 +76,14 @@ const Intro: React.FC<IntroProps> = ({ onFinish }) => {
       if (playPromiseVideo !== undefined) {
         playPromiseVideo.catch(e => {
             if ((e as DOMException).name !== 'AbortError') {
-                console.error("Video play failed after interaction:", e)
+                console.error("Video play failed after interaction:", e instanceof Error ? e.message : e)
             }
         });
       }
       if (playPromiseAudio !== undefined) {
         playPromiseAudio.catch(e => {
              if ((e as DOMException).name !== 'AbortError') {
-                console.error("Audio play failed after interaction:", e)
+                console.error("Audio play failed after interaction:", e instanceof Error ? e.message : e)
             }
         });
       }

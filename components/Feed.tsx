@@ -13,7 +13,7 @@ interface FeedProps {
   onPaidFollow: (authorId: string) => void;
   onShare: (postId: string, authorId: string) => void;
   onSendDm: (authorId: string, postId: string, cost: number) => boolean;
-  onGoLive: () => void;
+  onGoLive: (isConcert: boolean) => void;
   onNegotiate: (author: User) => void;
   onReportPost: (postId: string) => void;
   onReportComment: (postId: string, commentId: string) => void;
@@ -26,6 +26,7 @@ interface FeedProps {
   onBlockUser: (userId: string) => void;
   followingUsersWithStatuses: User[];
   onViewStatus: (userId: string) => void;
+  onOpenGiftModal: (target: { type: 'post' | 'comment'; postId: string; commentId?: string; recipientName: string; }) => void;
 }
 
 const Feed: React.FC<FeedProps> = ({ 
@@ -49,7 +50,8 @@ const Feed: React.FC<FeedProps> = ({
     hasMorePosts,
     onBlockUser,
     followingUsersWithStatuses,
-    onViewStatus
+    onViewStatus,
+    onOpenGiftModal
 }) => {
   const loaderRef = useRef<HTMLDivElement>(null);
 
@@ -102,6 +104,7 @@ const Feed: React.FC<FeedProps> = ({
           onUpdatePost={onUpdatePost}
           onUpdateComment={onUpdateComment}
           onBlockUser={onBlockUser}
+          onOpenGiftModal={onOpenGiftModal}
         />
       ))}
       <div ref={loaderRef} className="h-10" />
